@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Admin console','Konsol admin') }}</h1>
+<p class="muted">{{ tr('Signed in as','Masuk sebagai') }} <strong>{{ who }}</strong> (role: admin)</p>
+<div class="flag">🏁 {{ flag }}</div>
+<div class="row">
+  <a class="btn ghost" href="{{ url_for('admin_import') }}">🗂️ {{ tr('Import org chart','Impor bagan organisasi') }}</a>
+  <a class="btn ghost" href="{{ url_for('admin_audit') }}">📋 {{ tr('Audit log','Log audit') }}</a>
+</div>
+{% endblock %}

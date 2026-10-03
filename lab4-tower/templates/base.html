@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lumina BMS — Vertex Tower{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">🏙️ Lumina <span class="muted" style="font-weight:600">BMS</span></a>
+  <nav class="nav" style="margin-left:auto">
+    {% if user %}
+      <a href="{{ url_for('dashboard') }}">{{ tr('Dashboard','Dasbor') }}</a>
+      {% if user.role == 'admin' %}
+        <a href="{{ url_for('admin') }}">{{ tr('Control panel','Panel kontrol') }}</a>
+      {% endif %}
+      <span class="muted">{{ user.user }} · {{ user.zone }}</span>
+      <a href="{{ url_for('logout') }}">{{ tr('Sign out','Keluar') }}</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">{{ tr('Operator sign-in','Masuk operator') }}</a>
+    {% endif %}
+    <span class="langtoggle">
+      <a href="?lang=en" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+      <a href="?lang=id" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+    </span>
+  </nav>
+</header>
+<main class="container">{% block body %}{% endblock %}</main>
+<footer class="footer">
+  <span>Vertex Tower — {{ tr('Building Management System','Sistem Manajemen Gedung') }}</span>
+  <span class="muted">{{ tr('Facilities control room','Ruang kendali fasilitas') }}</span>
+</footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

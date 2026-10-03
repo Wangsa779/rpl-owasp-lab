@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Featured gadgets','Gadget pilihan') }}</h1>
+<p class="muted">{{ tr('Free shipping over $100 · 30-day returns','Gratis ongkir di atas $100 · retur 30 hari') }}</p>
+<div class="grid">
+  {% for p in products %}
+  <div class="card">
+    <div class="thumb">🎧</div>
+    <h3><a href="{{ url_for('product', pid=p['id']) }}">{{ p['name'] }}</a></h3>
+    <p class="muted">{{ p['description'] }}</p>
+    <p class="price">${{ '%.2f'|format(p['price']) }}</p>
+    <form action="{{ url_for('add_to_cart') }}" method="post">
+      <input type="hidden" name="pid" value="{{ p['id'] }}">
+      <input type="hidden" name="qty" value="1">
+      <button class="btn">{{ tr('Add to cart','Tambah ke keranjang') }}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>🔗 {{ tr('Webhook tester','Penguji webhook') }}</h1>
+<p class="muted">{{ tr("Enter a URL and we'll fetch it from our servers to confirm your endpoint is reachable.",
+                      'Masukkan URL dan kami akan mengambilnya dari server kami untuk memastikan endpoint-mu bisa dijangkau.') }}</p>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if error %}<div class="alert bad">{{ error }}</div>{% endif %}
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>{{ tr('Webhook URL','URL webhook') }}</label><input name="url" type="text" placeholder="https://your-server.example/hook">
+    <br><br><button class="btn">{{ tr('Send test request','Kirim permintaan uji') }}</button>
+  </form>
+</div>
+{% if content %}<h3>{{ tr('Response','Respons') }}</h3><pre>{{ content }}</pre>{% endif %}
+{% endblock %}

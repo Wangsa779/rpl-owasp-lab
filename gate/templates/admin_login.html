@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr('Admin — OWASP Labs','Admin — OWASP Labs') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="authpage">
+  <span class="langtoggle authlang">
+    <a href="?lang=en" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="?lang=id" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+  <div class="authcard">
+    <div class="authbrand">🔒</div>
+    <h1>{{ tr('Instructor login','Login pengajar') }}</h1>
+    <p class="muted authsub">{{ tr('Manage student accounts.','Kelola akun siswa.') }}</p>
+    {% if error %}<div class="alert bad">{{ tr('Wrong admin password.','Password admin salah.') }}</div>{% endif %}
+    <form method="post" action="{{ url_for('admin') }}" class="authform">
+      <label>{{ tr('Admin password','Password admin') }}</label>
+      <input name="password" type="password" autofocus placeholder="••••••••">
+      <button class="btn" type="submit">{{ tr('Log in','Masuk') }} →</button>
+    </form>
+  </div>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

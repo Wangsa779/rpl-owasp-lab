@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>📋 {{ tr('Audit log','Log audit') }}</h1>
+<p class="muted">{{ tr('Recent activity recorded by the platform.','Aktivitas terbaru yang tercatat oleh platform.') }}</p>
+<table>
+  <tr><th>{{ tr('Time','Waktu') }}</th><th>{{ tr('Actor','Pelaku') }}</th><th>{{ tr('Event','Kejadian') }}</th></tr>
+  {% for e in events %}
+  <tr><td>{{ e['ts'] }}</td><td>{{ e['actor'] }}</td><td>{{ e['event'] }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

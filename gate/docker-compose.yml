@@ -1,0 +1,29 @@
+# Login gateway + student CMS. This is REAL auth (not a lab), so it's just hardened —
+# no intentional bugs. Student accounts persist in the named volume.
+services:
+  gate:
+    build: .
+    image: owasp-lab-gate
+    ports:
+      - "127.0.0.1:8004:8004"
+    environment:
+      - GATE_DATA_DIR=/data
+      # CHANGE THESE in production:
+      - GATE_SECRET=change-this-gate-secret-2026
+      - GATE_ADMIN_PASSWORD=ChangeMeAdmin2026
+      - GATE_SEED_USER=siswa
+      - GATE_SEED_PASS=BelajarOWASP2026
+    user: "10001:10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    volumes:
+      - gate_data:/data
+    mem_limit: 128m
+    pids_limit: 64
+    cpus: 0.3
+    restart: unless-stopped
+
+volumes:
+  gate_data:

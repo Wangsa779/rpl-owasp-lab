@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Hi','Hai') }}, {{ u['full_name'] or u['username'] }}</h1>
+{% if a07_flag %}
+<div class="flag">🏁 {{ a07_flag }}</div>
+{% endif %}
+<div class="row">
+  <div class="card" style="flex:1"><h3>🧾 {{ tr('Orders','Pesanan') }}</h3>
+    <p class="muted">{{ tr('View your purchase history.','Lihat riwayat pembelianmu.') }}</p>
+    <a class="btn ghost" href="{{ url_for('orders') }}">{{ tr('My orders','Pesanan saya') }}</a></div>
+  <div class="card" style="flex:1"><h3>👤 {{ tr('Profile','Profil') }}</h3>
+    <p class="muted">{{ tr('Update your details & avatar.','Perbarui data & avatar.') }}</p>
+    <a class="btn ghost" href="{{ url_for('profile') }}">{{ tr('Edit profile','Ubah profil') }}</a></div>
+  <div class="card" style="flex:1"><h3>🔑 {{ tr('API access','Akses API') }}</h3>
+    <p class="muted">{{ tr('Get a token for the admin console API.','Ambil token untuk API konsol admin.') }}</p>
+    <a class="btn ghost" href="{{ url_for('api_token') }}">{{ tr('Get token','Ambil token') }}</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>📋 {{ tr('Audit log','Log audit') }}</h1>
+<table>
+  <tr><th>{{ tr('Time','Waktu') }}</th><th>{{ tr('Event','Kejadian') }}</th></tr>
+  {% for e in events %}<tr><td>{{ e['ts'] }}</td><td>{{ e['event'] }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

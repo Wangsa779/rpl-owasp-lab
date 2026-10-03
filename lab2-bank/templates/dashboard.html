@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Hi','Hai') }}, {{ u['name'] }}</h1>
+{% if a07_flag %}<div class="flag">🏁 {{ a07_flag }}</div>{% endif %}
+<div class="panel" style="margin:0 0 18px">
+  <p class="muted">{{ tr('Account','Rekening') }} {{ u['account_no'] }}</p>
+  <p class="price" style="font-size:30px">${{ '%.2f'|format(u['balance']) }}</p>
+  <a class="btn" href="{{ url_for('transfer') }}">{{ tr('Transfer money','Transfer uang') }}</a>
+  <a class="btn ghost" href="{{ url_for('remember') }}">{{ tr('Remember this device','Ingat perangkat ini') }}</a>
+</div>
+<h3>{{ tr('Recent transactions','Transaksi terbaru') }}</h3>
+<table>
+  <tr><th>{{ tr('Date','Tanggal') }}</th><th>{{ tr('Counterparty','Pihak lain') }}</th><th>{{ tr('Memo','Memo') }}</th><th>{{ tr('Amount','Jumlah') }}</th></tr>
+  {% for t in txns %}
+  <tr><td>{{ t['ts'] }}</td><td>{{ t['counterparty'] }}</td><td>{{ t['memo'] }}</td>
+      <td>${{ '%.2f'|format(t['amount']) }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">{{ tr('View a statement:','Lihat rekening koran:') }} <code>/statement/{{ u['account_no'] }}</code></p>
+{% endblock %}

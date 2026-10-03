@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>{{ tr('Sign in','Masuk') }}</h1>
+  {% if msg %}<div class="alert bad">{{ msg }}</div>{% endif %}
+  <form method="post">
+    <label>{{ tr('Username','Username') }}</label><input name="username" type="text">
+    <label>{{ tr('Password','Password') }}</label><input name="password" type="password">
+    <br><br><button class="btn">{{ tr('Sign in','Masuk') }}</button>
+  </form>
+  <p class="muted" style="margin-top:14px">{{ tr('New here?','Baru di sini?') }}
+    <a href="{{ url_for('register') }}">{{ tr('Create an account','Buat akun') }}</a></p>
+</div>
+{% endblock %}

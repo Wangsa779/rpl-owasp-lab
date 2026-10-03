@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Checkout','Pembayaran') }}</h1>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if message %}<div class="alert ok">{{ message }}</div>{% endif %}
+<div class="panel" style="margin:0">
+  <p>{{ tr('Subtotal','Subtotal') }}: <strong>${{ '%.2f'|format(subtotal) }}</strong></p>
+  <form method="post">
+    <label>{{ tr('Coupon code','Kode kupon') }}</label><input name="coupon" type="text" placeholder="WELCOME10">
+    <br><br><button class="btn">{{ tr('Place order','Buat pesanan') }}</button>
+  </form>
+</div>
+{% endblock %}

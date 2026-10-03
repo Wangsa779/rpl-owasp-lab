@@ -1,0 +1,23 @@
+services:
+  scoreboard:
+    build: .
+    image: owasp-lab-scoreboard
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - SCOREBOARD_SECRET=change-me-please
+      - SCORE_DATA_DIR=/data
+    user: "10001:10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    volumes:
+      - score_data:/data        # persistent leaderboard / per-account solves
+    mem_limit: 128m
+    pids_limit: 64
+    cpus: 0.3
+    restart: unless-stopped
+
+volumes:
+  score_data:

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>🔒 {{ tr('Control panel','Panel kontrol') }}</h1>
+  <div class="alert bad">{{ tr('Access denied — this area requires an administrator token.',
+                                'Akses ditolak — area ini butuh token administrator.') }}</div>
+  <p class="muted">{{ tr('Your session token does not carry the admin role. Operators cannot reach building-wide controls.',
+                         'Token sesimu tidak punya peran admin. Operator tidak bisa mengakses kontrol gedung.') }}</p>
+</div>
+{% endblock %}

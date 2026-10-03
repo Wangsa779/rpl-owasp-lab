@@ -1,0 +1,111 @@
+{
+  "lab": "MeridianBank",
+  "intro": "Internet banking. Pelanggan login pakai nomor rekening + PIN 4 digit. Ada 10 flag. Mulai sebagai pelanggan 10000001 / PIN 4821.",
+  "order": "A05 → A03 → A02 → A07 → A09/A10 (admin) · A01, A04, A06, A08 cukup butuh login pelanggan.",
+  "vulns": [
+    {
+      "code": "A01", "name": "Broken Access Control (forced browsing)",
+      "where": "/lab2/admin/accounts",
+      "hint": "Konsol admin menautkan sebuah laporan yang lupa dilindungi developer — halamannya cuma cek kamu sudah login, bukan apakah kamu admin. Buka langsung saja.",
+      "steps": [
+        "Login sebagai nasabah biasa (<code>10000001</code> / <code>4821</code>).",
+        "<code>/robots.txt</code> mengisyaratkan ada path <code>/admin/</code>. Buka laporan admin langsung:",
+        "<code>/lab2/admin/accounts</code> — kamu bukan admin, tapi halamannya tetap terbuka (kontrol akses tingkat-fungsi hilang).",
+        "Flag tampil di laporan semua rekening."
+      ]
+    },
+    {
+      "code": "A02", "name": "Cryptographic Failures",
+      "where": "/lab2/backup.sql + /lab2/.env",
+      "hint": "Kolom SSN 'dienkripsi' dengan XOR memakai kunci HARDCODED — dan kunci itu bocor di .env yang terekspos. Ambil kuncinya, lalu balik enkripsinya.",
+      "steps": [
+        "Ambil kunci hardcoded dari config terekspos: <code>/lab2/.env</code> → <code>SSN_KEY=meridian-ssn-key-2024</code>.",
+        "Ambil <code>ssn_enc</code> akun brankas dari <code>/lab2/backup.sql</code> (rekening <code>10000000</code>).",
+        "Formatnya base64(XOR(data, kunci)). Decode base64, lalu XOR tiap byte dengan kunci berulang:",
+        "<code>python3 -c \"import base64;k=b'meridian-ssn-key-2024';c=base64.b64decode('&lt;ssn_enc&gt;');print(bytes(b^k[i%len(k)] for i,b in enumerate(c)).decode())\"</code> — hasilnya flag."
+      ]
+    },
+    {
+      "code": "A03", "name": "Injection (Reflected XSS)",
+      "where": "/lab2/search?q=",
+      "hint": "Pencarian penerima menampilkan ulang kata kuncimu ke halaman TANPA di-escape — jadi HTML atau JavaScript yang kamu ketik akan dijalankan di browser.",
+      "steps": [
+        "Coba cari HTML dulu, mis. <code>&lt;b&gt;hi&lt;/b&gt;</code> — perhatikan tampil <b>tebal</b>, bukan teks biasa. Artinya input tidak di-escape.",
+        "Sekarang suntikkan payload skrip: <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> (atau <code>&lt;img src=x onerror=alert(1)&gt;</code>).",
+        "Skrip berjalan di browser-mu — itu Reflected XSS, dan flag muncul saat kamu mengirim payload yang berhasil.",
+        "Dampak: tautan yang dibuat khusus bisa menjalankan JavaScript di sesi korban yang sedang login (mencuri cookie, bertindak sebagai dia)."
+      ]
+    },
+    {
+      "code": "A04", "name": "Insecure Design (transfer negatif)",
+      "where": "/lab2/transfer",
+      "hint": "Jumlah transfer tidak dicek harus positif. Pengirim didebet sebesar jumlahnya — jadi apa yang terjadi kalau jumlahnya NEGATIF?",
+      "steps": [
+        "Login, buka <b>Transfer</b> (<code>/lab2/transfer</code>).",
+        "Kirim transfer dengan jumlah <code>-500</code> ke rekening mana saja (mis. 10000002).",
+        "Saldomu sendiri malah NAIK dan flag muncul."
+      ]
+    },
+    {
+      "code": "A05", "name": "Security Misconfiguration",
+      "where": "/lab2/debug/config",
+      "hint": "Sebuah endpoint debug dibiarkan menyala di produksi. /robots.txt mengisyaratkan lokasinya (/debug/). Endpoint itu membuang config aplikasi ke siapa saja.",
+      "steps": [
+        "Cek <code>/lab2/robots.txt</code> — ia melarang <code>/debug/</code>, berarti ada sesuatu di situ.",
+        "Buka <code>/lab2/debug/config</code> — ia membuang konfigurasi berjalan tanpa autentikasi.",
+        "Flag ada di dump config itu (di samping SECRET_KEY asli). <code>/lab2/.env</code> yang terekspos adalah misconfig lain — membocorkan kunci SSN untuk A02."
+      ]
+    },
+    {
+      "code": "A06", "name": "Vulnerable & Outdated Components (XXE)",
+      "where": "/lab2/import",
+      "hint": "Fitur 'import statement' memproses XML dengan library lama yang me-resolve entity eksternal. Pikirkan XXE — baca file pakai entity SYSTEM.",
+      "steps": [
+        "Login dan buka <b>Import</b> (<code>/lab2/import</code>).",
+        "Kirim dokumen XML yang mendefinisikan entity eksternal mengarah ke file di server:",
+        "<code>&lt;?xml version=\"1.0\"?&gt;&lt;!DOCTYPE r [&lt;!ENTITY xxe SYSTEM \"file:///app/secret_a06.txt\"&gt;]&gt;&lt;r&gt;&amp;xxe;&lt;/r&gt;</code>",
+        "Output yang diparse menampilkan isi file — itu flag-nya. (<code>file:///etc/passwd</code> juga bisa untuk membuktikan pembacaan file nyata.)"
+      ]
+    },
+    {
+      "code": "A07", "name": "Identification & Authentication Failures (brute force PIN)",
+      "where": "/lab2/login",
+      "hint": "PIN 4 digit, tanpa penguncian, tanpa rate limit. Hanya 10.000 kemungkinan — buat skripnya. Akun brankas adalah 10000000.",
+      "steps": [
+        "Brute force PIN untuk rekening <code>10000000</code> di <code>/lab2/login</code> (loop 0000–9999; redirect 302 = berhasil).",
+        "PIN yang ditanam adalah <code>4242</code>.",
+        "Dashboard admin lalu menampilkan flag (dan membuka tool admin untuk A09/A10)."
+      ]
+    },
+    {
+      "code": "A08", "name": "Software & Data Integrity Failures (RCE cookie pickle)",
+      "where": "/lab2/welcome",
+      "hint": "Klik 'Remember this device' lalu lihat cookie barunya — itu pickle Python ber-base64, dan server men-deserialize apa pun yang kamu kirim balik.",
+      "steps": [
+        "Login, klik <b>Remember this device</b>, lalu buka <code>/lab2/welcome</code> — perhatikan cookie <code>device</code> adalah pickle ber-base64.",
+        "Buat pickle berbahaya secara lokal:",
+        "<code>import pickle, base64, builtins<br>class E:<br>&nbsp;&nbsp;def __reduce__(self): return (builtins.eval, (\"open('/app/secret_a08.txt').read()\",))<br>print(base64.b64encode(pickle.dumps(E())).decode())</code>",
+        "Set cookie <code>device</code> ke nilai itu lalu buka <code>/lab2/welcome</code> — hasil deserialize (isi file = flag) ditampilkan. (RCE penuh juga bisa, mis. <code>subprocess.check_output(['id'])</code>.)"
+      ]
+    },
+    {
+      "code": "A09", "name": "Security Logging & Monitoring Failures",
+      "where": "/lab2/admin/audit", "depends": "A07",
+      "hint": "Sebagai admin, baca feed pemantauan fraud. Setelah brute force dan transfer negatifmu, apa yang tercatat?",
+      "steps": [
+        "Dengan sesi admin dari A07, buka <code>/lab2/admin/audit</code>.",
+        "Tidak satu pun seranganmu tercatat — catatan tentang pemantauan fraud yang dimatikan berisi flag."
+      ]
+    },
+    {
+      "code": "A10", "name": "Server-Side Request Forgery (SSRF)",
+      "where": "/lab2/admin/webhook", "depends": "A07",
+      "hint": "Fitur admin 'webhook tester' mengambil URL apa pun dari server bank. Arahkan ke sesuatu yang internal.",
+      "steps": [
+        "Dengan akses admin (A07), buka <b>Webhook tester</b> (<code>/lab2/admin/webhook</code>).",
+        "Masukkan endpoint internal: <code>http://127.0.0.1:8002/internal/admin</code>.",
+        "Respons yang diambil berisi flag."
+      ]
+    }
+  ]
+}

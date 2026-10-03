@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ g.lab }} — {{ tr("Hints & Walkthrough","Petunjuk & Panduan") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index', lang=lang) }}">🚩 OWASP Labs</a>
+  <span class="langtoggle" style="margin-left:auto">
+    <a href="{{ url_for('guide', key=meta.key, lang='en') }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="{{ url_for('guide', key=meta.key, lang='id') }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+</header>
+
+<main class="container">
+  <a class="backlink" href="{{ url_for('index', lang=lang) }}">← {{ tr("Back to scoreboard","Kembali ke papan skor") }}</a>
+  <div class="guidehead">
+    <span style="font-size:26px">{{ meta.emoji }}</span>
+    <div>
+      <h1 style="margin:0">{{ g.lab }}</h1>
+      <div class="muted">{{ g.intro }}</div>
+    </div>
+  </div>
+  <p>
+    <a class="btn small" href="{{ meta.url }}" target="_blank" rel="noopener">▸ {{ tr("Open","Buka") }} {{ g.lab }}</a>
+    <span class="muted" style="font-size:13px">&nbsp; {{ tr("Try the hint first. Only expand the full solution if you're stuck.",
+                                                          "Coba petunjuk dulu. Buka solusi lengkap hanya kalau benar-benar buntu.") }}</span>
+  </p>
+  {% if g.order %}<div class="hintbox"><b>{{ tr("Suggested order:","Urutan yang disarankan:") }}</b> {{ g.order }}</div>{% endif %}
+
+  {% for v in g.vulns %}
+  <div class="vuln" id="{{ v.code }}">
+    <h3><span class="vcode">{{ v.code }}</span>{{ v.name }}
+      <a class="infolink" href="{{ url_for('learn', code=v.code, lang=lang) }}">📖 {{ tr("What is this?","Apa ini?") }}</a>
+      {% if v.depends %}<span class="depend">{{ tr("do","kerjakan") }} {{ v.depends }} {{ tr("first","dulu") }}</span>{% endif %}
+    </h3>
+    <div class="hintbox"><b>{{ tr("Hint:","Petunjuk:") }}</b> {{ v.hint }}</div>
+    <details class="sol">
+      <summary>{{ tr("Show full solution","Lihat solusi lengkap") }}</summary>
+      {% if v.where %}<p class="muted">{{ tr("Where:","Lokasi:") }} <span class="inline">{{ v.where }}</span></p>{% endif %}
+      <ol class="steps">
+        {% for s in v.steps %}<li>{{ s|safe }}</li>{% endfor %}
+      </ol>
+      <p class="muted">→ {{ tr("Capture the","Dapatkan") }} <span class="inline">FLAG{...}</span>
+        {{ tr("and submit it on the","-nya lalu kirim di") }}
+        <a href="{{ url_for('index', lang=lang) }}">{{ tr("scoreboard","papan skor") }}</a>.</p>
+    </details>
+  </div>
+  {% endfor %}
+</main>
+
+<footer class="footer"><span>{{ tr("Learn by doing — read the hint, attempt it, then check the solution.",
+                                    "Belajar sambil praktik — baca petunjuk, coba sendiri, baru lihat solusi.") }}</span></footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>{{ tr('Employee sign-in','Masuk karyawan') }}</h1>
+  {% if msg %}<div class="alert bad">{{ msg }}</div>{% endif %}
+  <form method="post">
+    <label>{{ tr('Username','Username') }}</label><input name="username" type="text" placeholder="jdoe">
+    <label>{{ tr('Password','Password') }}</label><input name="password" type="password">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px">
+      <input type="checkbox" name="remember" style="width:auto"> {{ tr('Remember me on this device','Ingat saya di perangkat ini') }}</label>
+    <br><button class="btn">{{ tr('Sign in','Masuk') }}</button>
+  </form>
+</div>
+{% endblock %}

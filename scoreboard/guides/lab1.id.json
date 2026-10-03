@@ -1,0 +1,113 @@
+{
+  "lab": "NovaShop",
+  "intro": "Toko online (e-commerce). Ada 10 flag, satu untuk tiap kategori OWASP Top 10 (2021). Login dulu sebagai pelanggan: alice / Sunshine1.",
+  "order": "A05 → A03 → A02 → A07 → A01 → A04 → A10 → A08 → A06 → A09 (A06 & A09 butuh akses admin dari A08).",
+  "vulns": [
+    {
+      "code": "A01", "name": "Broken Access Control (IDOR)",
+      "where": "/lab1/account/order/<id>",
+      "hint": "Pelanggan bisa lihat pesanannya sendiri. Perhatikan URL pesanan — apakah server memeriksa bahwa pesanan itu milikmu?",
+      "steps": [
+        "Login (mis. <code>alice</code> / <code>Sunshine1</code>) lalu buka <b>My orders</b>.",
+        "Buka salah satu pesananmu dan lihat URL-nya: <code>/lab1/account/order/1001</code>.",
+        "Ganti id-nya ke pesanan lain, mis. <code>/lab1/account/order/1337</code> (pesanan milik admin).",
+        "Baca kolom <b>note</b> pesanan itu — flag-nya ada di situ."
+      ]
+    },
+    {
+      "code": "A02", "name": "Cryptographic Failures",
+      "where": "/lab1/backup.sql",
+      "hint": "Data sensitif disimpan dengan buruk. Apakah ada file backup yang nyangkut di folder web?",
+      "steps": [
+        "Buka <code>/lab1/backup.sql</code> di browser.",
+        "File itu membuang data kartu lengkap dengan nomor dan CVV dalam bentuk <b>teks polos</b>.",
+        "Kolom note pada kartu milik admin berisi flag.",
+        "(Pelajaran tambahan: password user disimpan sebagai MD5 tanpa salt — gampang dipecahkan.)"
+      ]
+    },
+    {
+      "code": "A03", "name": "Injection (SQL injection)",
+      "where": "/lab1/search?q=",
+      "hint": "Pencarian produk menyusun query SQL dari input kamu langsung. Coba ketik satu tanda kutip.",
+      "steps": [
+        "Cari <code>'</code> (satu tanda kutip) — kalau halaman menampilkan error database, berarti bisa di-inject.",
+        "Tabel hasil punya 4 kolom, jadi pakai UNION untuk ambil tabel rahasia:",
+        "<code>/lab1/search?q=x' UNION SELECT id,name,value,0 FROM app_secrets-- -</code>",
+        "Flag (dan kunci rahasia JWT <code>s3cr3t</code>) muncul di hasil — simpan kunci itu untuk A08."
+      ]
+    },
+    {
+      "code": "A04", "name": "Insecure Design (kuantitas negatif)",
+      "where": "/lab1/checkout",
+      "hint": "Keranjang percaya begitu saja pada kolom kuantitas. Tidak ada cek harus positif — apa yang terjadi kalau kuantitasnya NEGATIF?",
+      "steps": [
+        "Buka halaman produk mana saja, ubah kuantitas jadi <code>-5</code>, lalu masukkan ke keranjang.",
+        "Buka keranjang, lalu <b>Proceed to checkout</b>.",
+        "Selesaikan pesanan. Total jadi di bawah $0 (jadi kredit toko) dan flag muncul."
+      ]
+    },
+    {
+      "code": "A05", "name": "Security Misconfiguration",
+      "where": "/lab1/.env",
+      "hint": "/robots.txt itu seperti peta hal-hal yang ingin disembunyikan developer. Buka langsung saja.",
+      "steps": [
+        "Buka <code>/lab1/robots.txt</code> — di situ ada daftar path yang 'dilarang'.",
+        "Buka <code>/lab1/.env</code> — file environment-nya disajikan sebagai teks biasa.",
+        "Flag ada di file itu (bersama secret aplikasi dan password admin default — berguna untuk A07/A08)."
+      ]
+    },
+    {
+      "code": "A06", "name": "Vulnerable & Outdated Components (RCE)",
+      "where": "/lab1/admin/import", "depends": "A08",
+      "hint": "Kamu butuh akses admin dulu (A08). Fitur bulk-import memproses YAML dengan library lama yang tidak aman dan bisa membuat objek Python dari input kamu.",
+      "steps": [
+        "Masuk dulu ke konsol admin lewat A08, lalu buka <b>Bulk product import</b> (<code>/lab1/admin/import</code>).",
+        "Kirim payload YAML yang membuat objek untuk membaca file di server:",
+        "<code>!!python/object/apply:builtins.eval [\"open('secret_a06.txt').read()\"]</code>",
+        "Pratinjau \"parsed result\" akan menampilkan isi file — itulah flag-nya. (Eksekusi perintah penuh juga bisa, mis. menjalankan <code>id</code>.)"
+      ]
+    },
+    {
+      "code": "A07", "name": "Identification & Authentication Failures",
+      "where": "/lab1/login",
+      "hint": "Login tidak ada rate limit dan tidak ada penguncian akun, dan akun admin pakai password default. Wordlist kecil saja sudah cukup.",
+      "steps": [
+        "Coba password umum untuk username <code>admin</code> di <code>/lab1/login</code> (mis. daftar singkat: 123456, password, admin, qwerty…).",
+        "<code>admin</code> / <code>admin</code> berhasil.",
+        "Setelah masuk, halaman akun menampilkan flag."
+      ]
+    },
+    {
+      "code": "A08", "name": "Software & Data Integrity Failures (pemalsuan JWT)",
+      "where": "/lab1/admin",
+      "hint": "Ambil token API lalu decode — itu JWT. Server percaya pada field 'alg' di dalam token. Bisakah kamu jadikan dirimu admin?",
+      "steps": [
+        "Setelah login, buka <code>/lab1/api/token</code> untuk dapat JWT (juga di-set sebagai cookie <code>auth</code>).",
+        "Decode (mis. di jwt.io). Palsukan token admin dengan salah satu cara:",
+        "<b>(a) alg=none:</b> set header ke <code>{\"alg\":\"none\",\"typ\":\"JWT\"}</code> dan payload ke <code>{\"sub\":\"x\",\"role\":\"admin\"}</code>, lalu hapus signature-nya (token diakhiri titik).",
+        "<b>(b) secret lemah:</b> tandatangani ulang dengan HS256 memakai secret <code>s3cr3t</code> yang kamu dapat dari A03/A05.",
+        "Pasang token palsu itu sebagai cookie <code>auth</code> lalu buka <code>/lab1/admin</code> — flag tampil. (Tool: jwt_tool, atau flask/pyjwt.)"
+      ]
+    },
+    {
+      "code": "A09", "name": "Security Logging & Monitoring Failures",
+      "where": "/lab1/admin/audit", "depends": "A08",
+      "hint": "Setelah jadi admin, baca audit log. Setelah semua keributan yang baru kamu buat, apa yang TIDAK tercatat?",
+      "steps": [
+        "Dengan akses admin (A08), buka <b>Audit log</b> (<code>/lab1/admin/audit</code>).",
+        "Perhatikan brute force, pemalsuan token, dan akses IDOR-mu tidak pernah tercatat.",
+        "Catatan sistem tentang logging keamanan yang dimatikan berisi flag."
+      ]
+    },
+    {
+      "code": "A10", "name": "Server-Side Request Forgery (SSRF)",
+      "where": "/lab1/account/profile",
+      "hint": "Fitur 'import avatar from URL' membuat SERVER mengambil URL apa pun yang kamu beri. Adakah sesuatu yang hanya bisa dijangkau server?",
+      "steps": [
+        "Buka <b>Edit profile</b> → <b>Import avatar from URL</b> (<code>/lab1/account/profile</code>).",
+        "Masukkan endpoint internal milik server sendiri: <code>http://127.0.0.1:8001/internal/metrics</code>.",
+        "Isi yang diambil ditampilkan kembali ke kamu dan berisi flag."
+      ]
+    }
+  ]
+}

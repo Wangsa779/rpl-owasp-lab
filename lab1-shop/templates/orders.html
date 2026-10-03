@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('My orders','Pesanan saya') }}</h1>
+<table>
+  <tr><th>{{ tr('Order #','No. pesanan') }}</th><th>{{ tr('Date','Tanggal') }}</th><th>{{ tr('Total','Total') }}</th><th>{{ tr('Status','Status') }}</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>#{{ o['id'] }}</td><td>{{ o['created_at'] }}</td>
+    <td>${{ '%.2f'|format(o['total']) }}</td><td><span class="tag">{{ o['status'] }}</span></td>
+    <td><a href="{{ url_for('order_detail', oid=o['id']) }}">{{ tr('View','Lihat') }}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="muted">{{ tr('Tip: bookmark an order to view it later, e.g.','Tip: simpan tautan pesanan untuk dibuka nanti, mis.') }}
+  <code>/account/order/{{ orders[0]['id'] if orders else 1001 }}</code></p>
+{% endblock %}

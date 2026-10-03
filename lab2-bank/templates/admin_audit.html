@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>📋 {{ tr('Fraud-monitoring feed','Feed pemantauan fraud') }}</h1>
+<div class="row" style="margin-bottom:12px">
+  <a class="btn ghost" href="{{ url_for('admin_webhook') }}">🔗 {{ tr('Webhook tester','Penguji webhook') }}</a>
+  <a class="btn ghost" href="{{ url_for('admin_accounts') }}">📊 {{ tr('All accounts report','Laporan semua rekening') }}</a>
+</div>
+<table>
+  <tr><th>{{ tr('Time','Waktu') }}</th><th>{{ tr('Event','Kejadian') }}</th></tr>
+  {% for e in events %}<tr><td>{{ e['ts'] }}</td><td>{{ e['event'] }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

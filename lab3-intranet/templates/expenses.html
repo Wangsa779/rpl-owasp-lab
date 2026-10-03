@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Expense claims','Klaim biaya') }}</h1>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+<div class="panel" style="margin:0 0 18px">
+  <h3>{{ tr('Submit a claim','Ajukan klaim') }}</h3>
+  <form method="post">
+    <label>{{ tr('Amount (USD)','Jumlah (USD)') }}</label><input name="amount" type="text" placeholder="250.00">
+    <label>{{ tr('Description','Keterangan') }}</label><input name="description" type="text" placeholder="Conference travel">
+    <br><br><button class="btn">{{ tr('Submit','Ajukan') }}</button>
+  </form>
+</div>
+<table>
+  <tr><th>#</th><th>{{ tr('Submitter','Pengaju') }}</th><th>{{ tr('Amount','Jumlah') }}</th><th>{{ tr('Description','Keterangan') }}</th><th>{{ tr('Status','Status') }}</th><th>{{ tr('Approver','Penyetuju') }}</th><th></th></tr>
+  {% for e in expenses %}
+  <tr><td>{{ e['id'] }}</td><td>{{ e['submitter'] }}</td><td>${{ '%.2f'|format(e['amount']) }}</td>
+      <td>{{ e['description'] }}</td><td><span class="tag">{{ e['status'] }}</span></td><td>{{ e['approver'] or '—' }}</td>
+      <td>{% if e['status'] == 'pending' %}<a href="{{ url_for('approve_expense', eid=e['id']) }}">{{ tr('Approve','Setujui') }}</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

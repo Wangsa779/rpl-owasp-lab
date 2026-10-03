@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr('Student accounts — OWASP Labs','Akun siswa — OWASP Labs') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">🚩 OWASP Labs — {{ tr('Student CMS','CMS Siswa') }}</span>
+  <span style="margin-left:auto" class="muted"><a href="{{ url_for('admin_logout') }}">{{ tr('Log out','Keluar') }}</a></span>
+</header>
+<main class="container" style="max-width:760px">
+  <h1>{{ tr('Student accounts','Akun siswa') }}</h1>
+  {% if msg == 'added' %}<div class="alert ok">{{ tr('Account created.','Akun dibuat.') }}</div>{% endif %}
+  {% if msg == 'exists' %}<div class="alert bad">{{ tr('That username already exists.','Username itu sudah ada.') }}</div>{% endif %}
+  {% if msg == 'empty' %}<div class="alert bad">{{ tr('Username and password are required.','Username dan password wajib diisi.') }}</div>{% endif %}
+  {% if msg == 'deleted' %}<div class="alert ok">{{ tr('Account deleted.','Akun dihapus.') }}</div>{% endif %}
+
+  <div class="panel">
+    <h3 style="margin-top:0">{{ tr('Create a student account','Buat akun siswa') }}</h3>
+    <form method="post" action="{{ url_for('admin_add') }}" class="submitform">
+      <div style="flex:1"><label>{{ tr('Username','Username') }}</label>
+        <input name="username" type="text" placeholder="siswa01"></div>
+      <div style="flex:1"><label>{{ tr('Password','Password') }}</label>
+        <input name="password" type="text" placeholder="••••••••"></div>
+      <button class="btn">{{ tr('Add','Tambah') }}</button>
+    </form>
+    <p class="muted" style="font-size:12px">{{ tr('Tip: you can give every student the same shared account, or one each.',
+                                                  'Tip: kamu bisa beri semua siswa satu akun bersama, atau satu per siswa.') }}</p>
+  </div>
+
+  <h3>{{ tr('Existing accounts','Akun yang ada') }} ({{ users|length }})</h3>
+  <table>
+    <tr><th>{{ tr('Username','Username') }}</th><th>{{ tr('Created','Dibuat') }}</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u['username'] }}</td><td class="muted">{{ u['created'] }}</td>
+      <td><form method="post" action="{{ url_for('admin_delete') }}" onsubmit="return confirm('Delete {{ u['username'] }}?')">
+        <input type="hidden" name="username" value="{{ u['username'] }}">
+        <button class="btn" style="background:#7a2230;padding:5px 10px;font-size:12px">{{ tr('Delete','Hapus') }}</button>
+      </form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</main>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

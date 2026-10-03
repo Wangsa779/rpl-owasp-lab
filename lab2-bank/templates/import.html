@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Import statement','Impor rekening koran') }}</h1>
+<p class="muted">{{ tr("Paste an OFX/XML statement exported from another bank. We'll parse and preview it.",
+                      'Tempel rekening koran OFX/XML hasil ekspor dari bank lain. Kami akan mem-parsing dan menampilkannya.') }}</p>
+{% if error %}<div class="alert bad">{{ tr('Parse error:','Error parsing:') }} {{ error }}</div>{% endif %}
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>{{ tr('XML statement','Rekening koran XML') }}</label>
+    <textarea name="xml" placeholder="<statement><txn>...</txn></statement>"></textarea>
+    <br><br><button class="btn">{{ tr('Parse &amp; preview','Parse &amp; pratinjau')|safe }}</button>
+  </form>
+</div>
+{% if result %}<h3>{{ tr('Parsed','Hasil parse') }}</h3><pre>{{ result }}</pre>{% endif %}
+{% endblock %}

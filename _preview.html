@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- Local-only preview of the re-themed lab CSS (edgerunners design language).
+     Open in a browser. Use the buttons up top to hot-swap which app's real
+     stylesheet is loaded, so you can compare the per-lab neon palettes. This
+     file is a dev aid only and is NOT shipped/deployed. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OWASP Labs — theme preview</title>
+<link id="sheet" rel="stylesheet" href="lab1-shop/static/style.css">
+<style>
+  .swatchbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px}
+  .swatchbar button{cursor:pointer}
+  .demo-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  @media(max-width:680px){.demo-cols{grid-template-columns:1fr}}
+</style>
+</head><body>
+  <div class="topbar">
+    <div class="brand">NOVASHOP</div>
+    <div class="nav"><a href="#">Home</a><a href="#">Account</a><a href="#">Cart</a></div>
+    <div class="searchbar"><input placeholder="Search products…"><button>Search</button></div>
+    <div class="langtoggle"><a class="on" href="#">EN</a><a href="#">ID</a></div>
+  </div>
+
+  <div class="swatchbar">
+    <span class="muted" style="align-self:center">Load stylesheet:</span>
+    <button class="btn small" onclick="set('lab1-shop','NOVASHOP')">lab1 · Runner</button>
+    <button class="btn small" onclick="set('lab2-bank','MERIDIANBANK')">lab2 · Netrunner</button>
+    <button class="btn small" onclick="set('lab3-intranet','CORPTAL')">lab3 · Wildcard</button>
+    <button class="btn small" onclick="set('lab4-tower','LUMINA BMS')">lab4 · Boss</button>
+    <button class="btn small" onclick="set('scoreboard','SCOREBOARD')">hub · scoreboard</button>
+  </div>
+
+  <div class="container">
+    <h1>Theme preview <span class="tag">edgerunners</span></h1>
+    <p class="muted">Ambient grid + scanlines behind, drifting film grain and a vignette on top, RGB-split glitch on the brand title. Each app owns its own accent duo.</p>
+
+    <div class="demo-cols">
+      <div class="panel">
+        <h2 style="margin-top:0">Sign in</h2>
+        <label>Username</label><input type="text" placeholder="jsmith">
+        <label>Password</label><input type="password" placeholder="••••••••">
+        <div class="submitform" style="margin-top:16px">
+          <button class="btn">Log in</button>
+          <button class="btn ghost">Cancel</button>
+        </div>
+        <div class="alert ok" style="margin-top:16px">Signed in successfully.</div>
+        <div class="alert bad">Invalid credentials.</div>
+        <div class="flag">FLAG{preview_theme_looks_good}</div>
+      </div>
+
+      <div>
+        <div class="grid">
+          <div class="card"><div class="thumb">◈</div><h3>Neon Jacket</h3><div class="price">$129</div><span class="tag">new</span></div>
+          <div class="card"><div class="thumb">✦</div><h3>Chrome Arm</h3><div class="price">$899</div></div>
+          <div class="card"><div class="thumb">❖</div><h3>Data Shard</h3><div class="price">$44</div></div>
+          <div class="card"><div class="thumb">⬡</div><h3>Ripperdoc Kit</h3><div class="price">$310</div></div>
+        </div>
+        <table style="margin-top:18px">
+          <tr><th>Order</th><th>Item</th><th>Total</th></tr>
+          <tr><td>#1042</td><td>Neon Jacket</td><td class="price">$129</td></tr>
+          <tr><td>#1043</td><td>Data Shard</td><td class="price">$44</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>© NovaShop</span><span class="muted">theme preview</span></div>
+
+<script src="lab1-shop/static/fx.js"></script>
+<script>
+function set(dir,name){
+  document.getElementById('sheet').href = dir + '/static/style.css';
+  document.querySelector('.brand').textContent = name;
+  // reload the FX layer so particle/cursor colours match the new palette
+  document.querySelectorAll('.fx-canvas,.fx-cursor').forEach(function(n){n.remove();});
+  document.querySelectorAll('.fx-reveal').forEach(function(n){n.classList.remove('fx-reveal','fx-in');});
+  var old=document.getElementById('fxjs'); if(old) old.remove();
+  setTimeout(function(){
+    var s=document.createElement('script'); s.id='fxjs';
+    s.src=dir+'/static/fx.js?'+Date.now(); document.body.appendChild(s);
+  },60);
+}
+</script>
+</body></html>

@@ -1,0 +1,27 @@
+# Hardened deployment — assume the container is compromised; protect the host.
+# Egress containment is enforced at the host firewall (deploy/firewall-egress.sh),
+# not via a Docker `internal` network (which would break loopback port publishing).
+services:
+  meridianbank:
+    build: .
+    image: owasp-lab-meridianbank
+    ports:
+      - "127.0.0.1:8002:8002"
+    environment:
+      - LAB_RESET_KEY=reset-meridian
+      - LAB_DATA_DIR=/data
+    user: "10001:10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          mode: 01777
+    mem_limit: 256m
+    pids_limit: 128
+    cpus: 0.5
+    restart: unless-stopped

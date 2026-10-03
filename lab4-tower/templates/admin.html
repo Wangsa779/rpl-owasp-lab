@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>🎛️ {{ tr('Building control panel','Panel kontrol gedung') }}</h1>
+<p class="muted">{{ tr('Administrator','Administrator') }}: <b>{{ who }}</b></p>
+
+{% if flag %}<div class="flag">{{ flag }}</div>{% endif %}
+
+<div class="row" style="margin-top:14px">
+  <div class="card" style="flex:1">
+    <h3>🛠️ {{ tr('Device maintenance','Pemeliharaan perangkat') }}</h3>
+    <p class="muted">{{ tr('Ping/diagnose a device on the building network.','Ping/diagnosa perangkat di jaringan gedung.') }}</p>
+    <a class="btn ghost" href="{{ url_for('admin_maintenance') }}">{{ tr('Open','Buka') }}</a>
+  </div>
+  <div class="card" style="flex:1">
+    <h3>🚪 {{ tr('Server-room door','Pintu ruang server') }}</h3>
+    <p class="muted">{{ tr('Master-PIN protected. Controller-managed.','Dilindungi PIN master. Dikelola controller.') }}</p>
+    <a class="btn ghost" href="{{ url_for('door') }}">{{ tr('Open','Buka') }}</a>
+  </div>
+</div>
+{% endblock %}

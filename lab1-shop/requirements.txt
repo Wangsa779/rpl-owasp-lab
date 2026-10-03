@@ -1,0 +1,6 @@
+Flask==3.0.3
+PyJWT==2.8.0
+requests==2.31.0
+# A06 — deliberately outdated. PyYAML < 5.4 ships an unsafe full Loader and has
+# known deserialization CVEs (e.g. CVE-2020-14343, CVE-2020-1747). Do not bump.
+PyYAML==5.3.1

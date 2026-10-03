@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Admin console','Konsol admin') }}</h1>
+<p class="muted">{{ tr('Authenticated as','Masuk sebagai') }} <strong>{{ sub }}</strong> (role: admin)</p>
+<div class="flag">🏁 {{ flag }}</div>
+<div class="row">
+  <a class="btn ghost" href="{{ url_for('admin_import') }}">📦 {{ tr('Bulk product import','Impor produk massal') }}</a>
+  <a class="btn ghost" href="{{ url_for('admin_audit') }}">📋 {{ tr('Audit log','Log audit') }}</a>
+</div>
+<h3 style="margin-top:24px">{{ tr('Users','Pengguna') }}</h3>
+<table>
+  <tr><th>ID</th><th>{{ tr('Username','Username') }}</th><th>{{ tr('Email','Email') }}</th><th>{{ tr('Role','Peran') }}</th></tr>
+  {% for u in users %}
+  <tr><td>{{ u['id'] }}</td><td>{{ u['username'] }}</td><td>{{ u['email'] }}</td><td>{{ u['role'] }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

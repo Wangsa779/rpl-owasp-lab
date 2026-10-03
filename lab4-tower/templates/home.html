@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Vertex Tower — Building Management','Vertex Tower — Manajemen Gedung') }}</h1>
+<p class="muted">{{ tr('Lumina BMS controls access doors, cameras, HVAC and lifts across the building. Operators sign in to monitor their zone.',
+                      'Lumina BMS mengatur pintu akses, kamera, HVAC, dan lift di seluruh gedung. Operator masuk untuk memantau zonanya.') }}</p>
+<div class="row">
+  <div class="card" style="flex:1"><h3>🚪 {{ tr('Access control','Kontrol akses') }}</h3><p class="muted">{{ tr('Doors & maglocks per zone.','Pintu & maglock per zona.') }}</p></div>
+  <div class="card" style="flex:1"><h3>📷 {{ tr('Cameras','Kamera') }}</h3><p class="muted">{{ tr('Live device health.','Status perangkat langsung.') }}</p></div>
+  <div class="card" style="flex:1"><h3>🌡️ {{ tr('HVAC','HVAC') }}</h3><p class="muted">{{ tr('Climate per zone.','Iklim per zona.') }}</p></div>
+</div>
+<p style="margin-top:20px"><a class="btn" href="{{ url_for('login') }}">{{ tr('Operator sign-in','Masuk operator') }}</a></p>
+<p class="muted" style="margin-top:24px;font-size:13px">{{ tr('Authorized facilities staff only.','Khusus staf fasilitas yang berwenang.') }}</p>
+{% endblock %}

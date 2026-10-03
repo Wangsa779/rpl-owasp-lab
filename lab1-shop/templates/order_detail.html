@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Order','Pesanan') }} #{{ o['id'] }}</h1>
+<div class="panel" style="margin:0">
+  <table>
+    <tr><th>{{ tr('Status','Status') }}</th><td>{{ o['status'] }}</td></tr>
+    <tr><th>{{ tr('Date','Tanggal') }}</th><td>{{ o['created_at'] }}</td></tr>
+    <tr><th>{{ tr('Total','Total') }}</th><td>${{ '%.2f'|format(o['total']) }}</td></tr>
+    <tr><th>{{ tr('Card','Kartu') }}</th><td>•••• •••• •••• {{ o['card_last4'] }}</td></tr>
+    <tr><th>{{ tr('Ship to','Kirim ke') }}</th><td>{{ o['ship_to'] }}</td></tr>
+    <tr><th>{{ tr('Note','Catatan') }}</th><td>{{ o['note'] }}</td></tr>
+  </table>
+</div>
+<p style="margin-top:14px"><a href="{{ url_for('orders') }}">← {{ tr('Back to orders','Kembali ke pesanan') }}</a></p>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Python environments / caches (recreate with: pip install -r requirements.txt)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# runtime data (recreated by init_db.py / app startup)
+*.db
+*.db-shm
+*.db-wal
+secret_*.txt
+
+# env files
+.env
+.env.*
+
+# local tooling
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Profile','Profil') }}</h1>
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+{% if error %}<div class="alert bad">{{ tr('Fetch error:','Error pengambilan:') }} {{ error }}</div>{% endif %}
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+<div class="row">
+  <div class="panel" style="margin:0;flex:1">
+    <h3>{{ tr('Details','Detail') }}</h3>
+    <form method="post">
+      <label>{{ tr('Full name','Nama lengkap') }}</label><input name="full_name" type="text" value="{{ u['full_name'] }}">
+      <label>{{ tr('Address','Alamat') }}</label><input name="address" type="text" value="{{ u['address'] }}">
+      <br><br><button class="btn">{{ tr('Save','Simpan') }}</button>
+    </form>
+  </div>
+  <div class="panel" style="margin:0;flex:1">
+    <h3>{{ tr('Profile picture','Foto profil') }}</h3>
+    <p class="muted">{{ tr("Import your avatar from a URL — handy if it's hosted elsewhere.",
+                          'Impor avatar dari URL — praktis kalau gambarnya di tempat lain.') }}</p>
+    <form method="post" action="{{ url_for('import_avatar') }}">
+      <label>{{ tr('Image URL','URL gambar') }}</label><input name="url" type="text" placeholder="https://example.com/me.png">
+      <br><br><button class="btn">{{ tr('Import','Impor') }}</button>
+    </form>
+    {% if fetched %}<h4>{{ tr('Fetched content','Konten yang diambil') }}</h4><pre>{{ fetched }}</pre>{% endif %}
+  </div>
+</div>
+{% endblock %}

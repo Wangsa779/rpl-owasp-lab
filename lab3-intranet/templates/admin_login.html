@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>🔒 {{ tr('Admin console','Konsol admin') }}</h1>
+  <p class="muted">{{ tr('Restricted to HR/IT administrators (role','Khusus administrator HR/TI (role') }}
+  <code>admin</code>). {{ tr('Your current session does not have administrator privileges.',
+                            'Sesimu saat ini tidak punya hak administrator.') }}</p>
+</div>
+{% endblock %}

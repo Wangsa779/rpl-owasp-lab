@@ -1,0 +1,79 @@
+{
+  "lab": "LuminaBMS",
+  "intro": "Lumina BMS — sistem manajemen gedung pintar untuk Vertex Tower. Lab ini berbentuk CERITA: satu rantai serangan lurus sebanyak 7 langkah. Tiap langkah memberi 'loot' yang kamu butuhkan untuk langkah berikutnya. Mulai hanya berbekal URL.",
+  "order": "Berurutan ketat: S1 → S2 → S3 → S4 → S5 → S6 → S7. Tidak bisa loncat — loot tiap flag membuka pintu berikutnya.",
+  "vulns": [
+    {
+      "code": "S1", "name": "Recon — backup installer yang terekspos",
+      "where": "/lab4/backup/install.log",
+      "hint": "Mulai seperti penyerang sungguhan: lihat robots.txt dan sisa file yang ditinggalkan installer. Sebuah log commissioning ikut ter-deploy ke web root.",
+      "steps": [
+        "Buka <code>/lab4/robots.txt</code> — menunjuk ke <code>/backup/</code>.",
+        "Ambil <code>/lab4/backup/install.log</code>.",
+        "File itu membocorkan login operator DEFAULT bawaan vendor (<code>tech / lumina123</code>) dan flag S1. Simpan kredensial itu — dibutuhkan di langkah berikut."
+      ]
+    },
+    {
+      "code": "S2", "name": "Login dengan kredensial default",
+      "where": "/lab4/login",
+      "hint": "Installer tidak pernah mengganti password default. Cukup login dengan yang bocor dari backup.",
+      "steps": [
+        "Buka <code>/lab4/login</code> dan masuk sebagai <code>tech</code> / <code>lumina123</code>.",
+        "Kamu masuk ke dasbor teknisi zona <b>lobby</b> — flag S2 tampil di sana.",
+        "Perhatikan daftar perangkat: tiap perangkat punya ID angka, dan gedung punya zona lain di luar zonamu."
+      ]
+    },
+    {
+      "code": "S3", "name": "IDOR — baca perangkat di luar zonamu",
+      "where": "/lab4/device/2010",
+      "hint": "Dasbormu cuma menampilkan perangkat lobby, tapi halaman perangkat tidak mengecek zonamu. Coba ID dari zona lain.",
+      "steps": [
+        "Perangkat lobby-mu 2001–2003. Coba naikkan ID: buka <code>/lab4/device/2010</code> (Kamera Lantai Eksekutif).",
+        "Catatan konfigurasinya membocorkan dua hal yang kamu butuh: <code>controller_url=...</code> dan <code>maintenance_key=LUMINA-MNT-7F3A2C</code> — plus flag S3.",
+        "Salin URL controller dan maintenance key-nya."
+      ]
+    },
+    {
+      "code": "S4", "name": "SSRF — jangkau controller internal",
+      "where": "/lab4/device/2010  (Tes konektivitas)",
+      "hint": "Tiap halaman perangkat punya 'tes konektivitas' yang mengambil URL dari sisi server. Arahkan ke URL controller internal yang barusan bocor — browser-mu tak bisa menjangkaunya, tapi server bisa.",
+      "steps": [
+        "Di halaman perangkat mana pun, temukan kotak <b>Tes konektivitas</b>.",
+        "Masukkan URL controller yang bocor beserta key-nya: <code>http://127.0.0.1:8005/internal/controller?key=LUMINA-MNT-7F3A2C</code>",
+        "Server mengambilkannya untukmu (SSRF). Responsnya membocorkan <code>jwt_secret=lumina-controller-hs256-key-2026</code> dan flag S4.",
+        "Membuka URL itu langsung di browser akan mengembalikan 403 — hanya fetch sisi-server yang berhasil. Itulah inti SSRF."
+      ]
+    },
+    {
+      "code": "S5", "name": "Pemalsuan token — buat JWT admin",
+      "where": "/lab4/admin",
+      "hint": "Cookie login-mu adalah JWT yang ditandatangani dengan secret yang bocor itu. Palsukan JWT baru dengan role=admin dan pasang sebagai cookie.",
+      "steps": [
+        "Cookie sesi <code>bms_token</code> adalah JWT berisi <code>{user, zone, role}</code>. Login biasa mendapat role=technician.",
+        "Palsukan token admin dengan secret yang bocor. Di Python: <code>import jwt; jwt.encode({'user':'tech','zone':'all','role':'admin'}, 'lumina-controller-hs256-key-2026', algorithm='HS256')</code> (atau pakai jwt.io dengan HS256 + secret itu).",
+        "Pasang hasilnya sebagai cookie <code>bms_token</code> (dev-tools → Application → Cookies), lalu buka <code>/lab4/admin</code>.",
+        "Panel kontrol gedung terbuka — flag S5 mengonfirmasi eskalasi hak akses."
+      ]
+    },
+    {
+      "code": "S6", "name": "Command injection — baca file PIN pintu",
+      "where": "/lab4/admin/maintenance",
+      "hint": "Tool 'pemeliharaan perangkat' admin mem-ping host dengan menempelkan input-mu ke perintah shell. Tambahkan perintahmu sendiri untuk membaca file rahasia controller.",
+      "steps": [
+        "Buka <b>Pemeliharaan perangkat</b> dari panel kontrol dan ping <code>10.20.9.99</code> sekali untuk melihatnya bekerja.",
+        "Sekarang rangkai perintah. Di server Linux pemisahnya <code>;</code>: <code>10.20.9.99; cat secret_doorpin.txt</code>",
+        "Isi file muncul di bawah: flag S6 <b>dan</b> <code>MASTER_DOOR_PIN=...</code>. Catat PIN itu — itu membuka pintu terakhir."
+      ]
+    },
+    {
+      "code": "S7", "name": "Buka pintu ruang server",
+      "where": "/lab4/door",
+      "hint": "Pakai PIN master yang barusan kamu pulihkan untuk melepas maglock ruang server terbatas.",
+      "steps": [
+        "Buka <code>/lab4/door</code> (pintu ruang server, khusus admin).",
+        "Masukkan <code>MASTER_DOOR_PIN</code> yang kamu baca di S6.",
+        "Maglock terlepas — flag S7 adalah mahkota. Kamu berhasil dari sekadar URL publik sampai ke akses fisik ruang server."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Corptal Intranet{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">🏢 Corptal</a>
+  <nav class="nav" style="margin-left:auto">
+    {% if user %}
+      <a href="{{ url_for('dashboard') }}">{{ tr('Home','Beranda') }}</a>
+      <a href="{{ url_for('directory') }}">{{ tr('Directory','Direktori') }}</a>
+      <a href="{{ url_for('expenses') }}">{{ tr('Expenses','Klaim biaya') }}</a>
+      <a href="{{ url_for('profile') }}">{{ tr('Profile','Profil') }}</a>
+      <span class="muted">{{ user['username'] }}</span>
+      <a href="{{ url_for('logout') }}">{{ tr('Logout','Keluar') }}</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">{{ tr('Sign in','Masuk') }}</a>
+    {% endif %}
+    <span class="langtoggle">
+      <a href="?lang=en" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+      <a href="?lang=id" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+    </span>
+  </nav>
+</header>
+<main class="container">{% block body %}{% endblock %}</main>
+<footer class="footer">
+  <span>Corptal Internal — {{ tr('for employees only','khusus karyawan') }}</span>
+  <span class="muted">{{ tr('IT helpdesk','Helpdesk TI') }}: ext. 4357</span>
+</footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

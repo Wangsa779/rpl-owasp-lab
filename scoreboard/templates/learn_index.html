@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr('OWASP Top 10 — Theory','OWASP Top 10 — Materi') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index', lang=lang) }}">🚩 OWASP Labs</a>
+  <span class="langtoggle" style="margin-left:auto">
+    <a href="{{ url_for('learn_index', lang='en') }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="{{ url_for('learn_index', lang='id') }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+</header>
+<main class="container">
+  <a class="backlink" href="{{ url_for('index', lang=lang) }}">← {{ tr('Back to scoreboard','Kembali ke papan skor') }}</a>
+  <h1>📚 {{ tr('OWASP Top 10 — Learning Material','OWASP Top 10 — Materi Belajar') }}</h1>
+  <p class="muted">{{ tr('Understand the theory behind each vulnerability class before (or while) you exploit it in the labs. The same 10 categories apply to all three labs.',
+                        'Pahami teori di balik tiap jenis kerentanan sebelum (atau sambil) mengeksploitasinya di lab. 10 kategori yang sama berlaku untuk ketiga lab.') }}</p>
+  <div class="learngrid">
+    {% for code in order %}
+    {% set m = material.get(code) %}
+    <a class="learncard" href="{{ url_for('learn', code=code, lang=lang) }}">
+      <div class="lc-code">{{ code }}</div>
+      <div class="lc-title">{{ m.title if m else '?' }}</div>
+      <div class="lc-aka muted">{{ m.aka if m else '' }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</main>
+<footer class="footer"><span>{{ tr('Theory + hands-on labs = real understanding.','Teori + praktik langsung = paham sungguhan.') }}</span></footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

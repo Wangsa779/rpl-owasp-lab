@@ -1,0 +1,472 @@
+{
+  "A01": {
+    "title": "Kontrol Akses yang Rusak",
+    "aka": "IDOR · forced browsing · eskalasi hak akses",
+    "level": "Pemula",
+    "objectives": [
+      "Menjelaskan beda antara <b>autentikasi</b> (kamu siapa) dan <b>otorisasi</b> (kamu boleh apa).",
+      "Mengenali <b>IDOR</b> dengan melihat id di URL, form, atau cookie yang bisa kamu ubah.",
+      "Menjelaskan kenapa pengecekan harus di <b>server</b>, bukan di browser.",
+      "Menyebutkan aturan emas kontrol akses: <b>tolak secara default</b>."
+    ],
+    "analogy": {
+      "icon": "🏨",
+      "title": "Kartu kamar hotel",
+      "body": "Kamu check-in dan dapat kartu untuk kamar 305. Kartu itu bukti <i>kamu siapa</i> (autentikasi). Tapi bayangkan kunci pintunya tidak pernah benar-benar mengecek nomor kamar — kartu apa pun membuka pintu mana pun. Kamu bisa masuk kamar 306, 307, ruang manajer... Itulah <b>kontrol akses yang rusak</b>: gedung percaya kamu hanya akan menyentuh pintumu sendiri, alih-alih kuncinya yang menegakkan aturan. Di situs web, 'nomor kamar' biasanya berupa angka di URL seperti <code>/order/305</code>."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Kontrol akses menentukan <b>siapa boleh melakukan apa</b>. Ia 'rusak' saat aplikasi membiarkan pengguna bertindak di luar izinnya — membaca atau mengubah data milik orang lain, atau menjangkau fitur admin sebagai pengguna biasa. Ini adalah <b>risiko #1</b> di OWASP Top 10."},
+      {"h": "Cara kerjanya", "body": "Server memercayai sesuatu yang <i>dikendalikan pengguna</i> (id di URL, field tersembunyi di form, role di cookie) alih-alih bertanya: 'apakah <b>pengguna yang login ini</b> memang pemilik <b>sumber daya ini</b>?'. Bentuk paling umum adalah <b>IDOR</b> (Insecure Direct Object Reference): kamu mengganti pengenal seperti <code>/order/1001</code> menjadi <code>/order/1337</code> dan server memberikan objek milik orang lain karena tidak pernah mengecek kepemilikan. Saudaranya adalah <b>forced browsing</b> — mengetik URL admin seperti <code>/admin/accounts</code> langsung padahal tak ada tombol menuju ke sana."},
+      {"h": "Contoh nyata", "body": "Di lab, kamu membuka pesanan / rekening / slip gaji milikmu sendiri, lalu mengganti angka di URL untuk membaca data admin atau CEO. Di lab lain, pengguna biasa cukup membuka <code>/admin/accounts</code> dan halamannya terbuka karena tak ada yang mengecek role-nya. Kebocoran nyata di bank, telko, dan portal pemerintah telah membocorkan jutaan data persis dengan cara ini."},
+      {"h": "Kenapa penting", "body": "Menyebabkan kebocoran data (data pribadi pengguna lain), pengambilalihan akun, dan aksi admin tanpa izin — sering tanpa alat khusus, cukup browser dan rasa penasaran."},
+      {"h": "Cara menemukannya", "body": "Untuk setiap id atau referensi di URL, form, atau cookie, tanyakan: <i>bagaimana kalau kuubah jadi milik orang lain?</i> Naikkan atau turunkan angkanya, atau ganti dengan id admin yang kamu tahu. Coba juga membuka halaman khusus-admin secara langsung saat login sebagai pengguna biasa (forced browsing)."},
+      {"h": "Cara mencegahnya", "body": "Cek otorisasi di <b>server</b> untuk setiap permintaan — pastikan pengguna yang login memang pemilik atau berhak atas sumber daya itu (mis. <code>WHERE id = ? AND owner_id = ?</code>). <b>Tolak secara default</b>: mulai dari 'tidak ada akses' lalu beri izin secara eksplisit. Jangan pernah mengandalkan penyembunyian URL; id yang sulit ditebak hanya bonus kecil, bukan kontrol sesungguhnya."}
+    ],
+    "walkthrough": {
+      "scenario": "Kamu login ke toko sebagai pelanggan biasa dan baru saja membuat sebuah pesanan.",
+      "steps": [
+        "Kamu membuka riwayat pesanan dan mengklik pesananmu. Bilah alamat menunjukkan <code>/order/1001</code>.",
+        "Kamu menanyakan pertanyaan kunci: <i>bagaimana kalau angka itu sebenarnya bukan hakku untuk memilih?</i>",
+        "Kamu mengubah URL secara manual menjadi <code>/order/1000</code> lalu tekan Enter.",
+        "Halaman memuat <b>pesanan milik orang lain</b> — nama, alamat, dan barangnya — karena server hanya mengecek bahwa kamu login, bukan bahwa pesanan 1000 milikmu.",
+        "Kamu terus menghitung mundur (1000, 999, 998…) dan bisa membaca pesanan setiap pelanggan. Itulah IDOR."
+      ],
+      "result": "Perbaikannya satu baris logika: saat memuat pesanan <code>N</code>, server juga harus mengecek <code>owner_id == pengguna_saat_ini</code> dan mengembalikan <b>403 Forbidden</b> jika tidak cocok."
+    },
+    "glossary": [
+      {"t": "Autentikasi", "d": "Membuktikan <i>siapa</i> kamu — login dengan username dan password."},
+      {"t": "Otorisasi", "d": "Menentukan <i>apa</i> yang boleh dilakukan atau dilihat pengguna yang sudah login."},
+      {"t": "IDOR", "d": "Insecure Direct Object Reference — mengakses objek dengan mengubah id-nya karena server tak pernah mengecek kepemilikan."},
+      {"t": "Forced browsing", "d": "Menjangkau halaman tersembunyi atau admin dengan mengetik URL-nya langsung, meski tak ada yang menautkannya."},
+      {"t": "403 Forbidden", "d": "Respon HTTP yang seharusnya dikembalikan server saat kamu login tapi tidak berhak mengakses sesuatu."}
+    ],
+    "quiz": [
+      {"q": "Kenapa 'tautan admin disembunyikan dari pengguna biasa' bukan perlindungan yang cukup?", "a": "Karena menyembunyikan tautan hanya mengubah apa yang ditampilkan browser — URL-nya tetap ada. Siapa pun bisa mengetik <code>/admin/accounts</code> langsung. Keamanan harus ditegakkan oleh pengecekan di sisi server, bukan dengan menyembunyikan tombol."},
+      {"q": "Sebuah halaman memuat <code>/invoice/58</code>. Apa hal pertama yang kamu coba untuk menguji IDOR?", "a": "Ubah angkanya — coba <code>/invoice/57</code> atau <code>/invoice/1</code>. Kalau kamu bisa melihat invoice yang bukan milikmu, berarti server gagal mengecek kepemilikan."},
+      {"q": "Apa arti 'tolak secara default' dalam satu kalimat?", "a": "Sistem dimulai dengan menganggap <b>tidak ada</b> yang boleh melakukan apa pun, dan akses hanya diberikan di tempat yang aturannya mengizinkan secara eksplisit — sehingga pengecekan yang terlupa gagal dengan aman (terkunci), bukan terbuka."}
+    ]
+  },
+  "A02": {
+    "title": "Kegagalan Kriptografi",
+    "aka": "kebocoran data sensitif · enkripsi lemah atau tak ada",
+    "level": "Pemula → Menengah",
+    "objectives": [
+      "Membedakan <b>encoding</b> (base64), <b>hashing</b>, dan <b>enkripsi</b>.",
+      "Menjelaskan kenapa <code>MD5</code> tanpa salt tidak aman untuk password.",
+      "Menyadari bahwa base64 <b>bukan</b> bentuk perlindungan.",
+      "Menyebut alat yang tepat untuk menyimpan password (hash yang lambat dan ber-salt)."
+    ],
+    "analogy": {
+      "icon": "📔",
+      "title": "Gembok diari vs. sandi rahasia",
+      "body": "Base64 itu seperti menulis diari <i>terbalik</i>: kelihatan acak, tapi siapa pun yang sadar bisa langsung membacanya — tanpa kunci. Cipher yang benar (enkripsi) seperti gembok: tanpa kunci kamu buntu. <i>Hash</i> password beda lagi: seperti penggiling daging satu arah — steak bisa jadi daging cincang, tapi cincang tak bisa balik jadi steak. Menyimpan password berarti 'menggilingnya' sampai pemilik situs pun tak bisa membaca aslinya."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Kegagalan dalam melindungi data sensitif (password, kartu, data pribadi) — tidak melindunginya sama sekali, melindunginya dengan buruk, atau menyimpannya sehingga mudah dikembalikan. (Dulu disebut 'Sensitive Data Exposure'.)"},
+      {"h": "Cara kerjanya", "body": "Kesalahan umum: menyimpan password sebagai teks biasa atau hash <b>cepat dan tanpa salt</b> (<code>MD5</code>/<code>SHA1</code>) yang bisa dibongkar dalam hitungan detik dengan tabel; 'mengenkripsi' dengan <b>encoding</b> yang bisa dibalik seperti <code>base64</code> (yang tak butuh kunci, jadi tidak melindungi apa-apa); memakai cipher buatan sendiri seperti XOR dengan kunci yang tercecer; mengirim data tanpa HTTPS; atau meninggalkan rahasia dan kunci di dalam kode dan file backup."},
+      {"h": "Contoh nyata", "body": "Lab menyimpan password sebagai MD5 tanpa salt, 'mengenkripsi' PIN dan nomor identitas dengan base64 atau XOR memakai kunci yang bocor di file <code>.env</code>, serta meninggalkan nomor kartu lengkap di <code>backup.sql</code>. Begitu data itu bocor (lewat SQLi atau backup terekspos), langsung terbaca."},
+      {"h": "Kenapa penting", "body": "Saat data bocor, penyerang membaca password, nomor kartu, dan data pribadi secara langsung — dan karena orang memakai password yang sama di banyak tempat, satu hash yang bocor bisa membuka email, media sosial, bahkan bank mereka."},
+      {"h": "Cara menemukannya", "body": "Periksa bagaimana rahasia disimpan dan dikirim. Apakah hash password <b>ber-salt</b> dan <b>lambat</b> (bcrypt / argon2)? Apakah 'enkripsinya' sebenarnya cuma base64 atau hex yang bisa kamu decode tanpa kunci? Apakah HTTPS ditegakkan di mana-mana? Apakah kunci tersimpan di tempat yang sama dengan data yang dilindunginya?"},
+      {"h": "Cara mencegahnya", "body": "Hash password dengan algoritma lambat dan ber-salt (<code>bcrypt</code>, <code>scrypt</code>, <code>argon2</code>). Gunakan enkripsi standar yang kuat (AES-GCM) dengan kunci disimpan di penyimpanan rahasia terpisah untuk data yang tersimpan. Selalu pakai TLS/HTTPS. Dan jangan menyimpan data yang tak kamu butuhkan — misalnya, jangan pernah menyimpan CVV kartu."}
+    ],
+    "walkthrough": {
+      "scenario": "Kamu berhasil menarik (dump) tabel users dan setiap password terlihat seperti <code>5f4dcc3b5aa765d61d8327deb882cf99</code>.",
+      "steps": [
+        "Kamu perhatikan tiap nilai persis 32 karakter heks — ciri khas hash <b>MD5</b>.",
+        "MD5 itu hash satu arah, jadi kamu tak bisa 'mendekripsi'-nya. Tapi ia <b>cepat dan tanpa salt</b>, di situlah kelemahannya.",
+        "Kamu tempel hash-nya ke pencarian daring (tabel 'rainbow') atau jalankan wordlist lewat cracker.",
+        "Nilai <code>5f4dcc3b5aa765d61d8327deb882cf99</code> langsung kembali sebagai kata <code>password</code>.",
+        "Karena tak ada salt, setiap pengguna yang memilih password sama punya hash yang <i>identik</i> — bongkar satu, bongkar semua."
+      ],
+      "result": "Dengan <b>bcrypt</b> atau <b>argon2</b> plus salt unik per pengguna, password yang sama akan menghasilkan hash berbeda dan lambat dibongkar, dan serangan tabel ini gagal."
+    },
+    "glossary": [
+      {"t": "Encoding (base64)", "d": "Menulis ulang data ke format lain yang bisa dibalik. Tak butuh kunci, jadi tak menyembunyikan apa pun dari yang mengenalinya. <b>Bukan keamanan.</b>"},
+      {"t": "Hashing", "d": "Fungsi satu arah: mudah dihitung maju, praktis mustahil dibalik. Dipakai untuk menyimpan password."},
+      {"t": "Salt", "d": "Nilai acak yang ditambahkan ke tiap password sebelum di-hash, sehingga password sama menghasilkan hash berbeda dan tabel pencarian jadi sia-sia."},
+      {"t": "Enkripsi", "d": "Pengacakan dua arah yang butuh <i>kunci</i> rahasia untuk dibalik. Melindungi data selama kuncinya tetap rahasia."},
+      {"t": "TLS / HTTPS", "d": "Enkripsi data saat melintasi jaringan, ditandai ikon gembok di browser."}
+    ],
+    "quiz": [
+      {"q": "Seorang teman bilang aplikasi 'mengenkripsi' cookie dengan base64. Kenapa itu tanda bahaya?", "a": "base64 itu <b>encoding</b>, bukan enkripsi — tak butuh kunci. Siapa pun bisa men-decode-nya dalam satu langkah, jadi nol perlindungan. Datanya praktis berupa teks biasa."},
+      {"q": "Dua pengguna sama-sama berpassword <code>rahasia123</code>. Di sistem yang aman, apakah hash tersimpan mereka boleh terlihat sama?", "a": "Tidak. Dengan <b>salt</b> unik per pengguna, kedua hash itu berbeda. Hash yang identik pertanda salt hilang, yang membuat pembongkaran jauh lebih mudah."},
+      {"q": "Kenapa hash <i>lambat</i> (bcrypt/argon2) lebih baik dari yang cepat (MD5) untuk password?", "a": "Penyerang menebak miliaran password per detik terhadap hash cepat. Hash yang sengaja lambat membuat tiap tebakan mahal, sehingga pembongkaran skala besar jadi tak praktis."}
+    ]
+  },
+  "A03": {
+    "title": "Injeksi",
+    "aka": "SQL injection · command injection · SSTI · (XSS juga injeksi)",
+    "level": "Menengah",
+    "objectives": [
+      "Menjelaskan bagaimana mencampur data dan perintah dalam satu string menyebabkan injeksi.",
+      "Membaca payload <b>SQL injection</b> sederhana dan menyebut apa yang dilakukannya.",
+      "Membedakan injeksi sisi-server (SQLi, command) dari sisi-klien (<b>XSS</b>).",
+      "Menjelaskan kenapa <b>parameterized query</b> menghentikan injeksi sepenuhnya."
+    ],
+    "analogy": {
+      "icon": "📝",
+      "title": "Formulir isian titik-titik",
+      "body": "Bayangkan resepsionis membacakan naskah: <i>“Berikan berkas pelanggan ______.”</i> Kamu seharusnya menyebut nama. Tapi kamu malah bilang: <i>“Budi. Lalu buka brankas dan bacakan semua berkas orang.”</i> Kalau resepsionis membacakan begitu saja apa pun yang kamu sodorkan seolah bagian dari naskah, kalimat tambahanmu jadi perintah. Injeksi persis begitu: <b>input</b>-mu ditempel ke sebuah perintah dan komputer menuruti bagian yang kamu selundupkan."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Injeksi terjadi saat <b>input tak tepercaya dicampur ke dalam perintah atau query</b> yang dijalankan sebuah interpreter, sehingga input penyerang mengubah apa yang sebenarnya dilakukan perintah itu."},
+      {"h": "Cara kerjanya", "body": "Kalau kode membangun query dengan menempel string — <code>SELECT * FROM users WHERE name = '[input]'</code> — penyerang mengirim <code>' OR '1'='1</code> atau <code>' UNION SELECT ...</code> untuk keluar dari bagian data dan menjalankan SQL-nya sendiri. Ide yang sama berlaku untuk perintah OS (<code>; cat secret.txt</code>), dan untuk browser, di mana HTML/JavaScript yang disuntikkan menjadi <b>Cross-Site Scripting (XSS)</b>."},
+      {"h": "Contoh nyata", "body": "Kotak pencarian di lab membangun SQL dengan penggabungan string — kamu menambahkan <code>UNION SELECT</code> untuk menarik baris dari tabel rahasia yang tak pernah dimaksudkan tampil. Lab lain memantulkan kata pencarianmu langsung ke halaman, sehingga <code>&lt;script&gt;</code> yang kamu ketik berjalan sebagai kode (XSS). Lab ketiga menjalankan alat ping di mana <code>127.0.0.1; cat secret.txt</code> menyelundupkan perintah OS tambahan."},
+      {"h": "Kenapa penting", "body": "Penyerang bisa membaca, mengubah, atau menghapus seluruh basis data, melewati layar login, mencuri sesi pengguna lain (lewat XSS), dan kadang mengambil alih server itu sendiri (command injection)."},
+      {"h": "Cara menemukannya", "body": "Masukkan satu tanda kutip <code>'</code> ke input dan perhatikan apakah muncul error basis data. Coba payload klasik seperti <code>' OR '1'='1</code>. Untuk XSS, kirim <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> dan lihat apakah berjalan. Alat seperti <code>sqlmap</code> mengotomasi deteksi dan ekstraksi SQLi."},
+      {"h": "Cara mencegahnya", "body": "Gunakan <b>parameterized query / prepared statement</b> — standar emas — sehingga input selalu diperlakukan sebagai data, tak pernah sebagai kode. Untuk perintah OS, hindari shell dan berikan argumen sebagai daftar. Untuk XSS, escape output secara default (kebanyakan template engine melakukannya — lab sengaja melewatinya dengan <code>|safe</code>). Memvalidasi dan meng-allow-list input juga membantu."}
+    ],
+    "walkthrough": {
+      "scenario": "Halaman pencarian produk menjalankan <code>SELECT name, price FROM products WHERE name LIKE '%[teksmu]%'</code>.",
+      "steps": [
+        "Kamu pertama mengetik satu tanda kutip <code>'</code> di kotak pencarian. Halaman memuntahkan error sintaks SQL — tanda kuat inputmu masuk ke query mentah-mentah.",
+        "Kamu menghitung kolom yang ditampilkan halaman (name dan price = <b>2 kolom</b>).",
+        "Kamu menyusun payload yang menutup string dan menambahkan query sendiri: <code>' UNION SELECT username, password FROM users -- </code>",
+        "<code>UNION</code> menjahit tabel users ke hasil produk, dan <code>--</code> mengomentari sisa query aslinya.",
+        "'Hasil pencarian' kini menampilkan username dan hash password yang tak pernah dimaksudkan muncul di halaman produk."
+      ],
+      "result": "Dengan parameterized query, tanda kutip dan <code>UNION</code>-mu akan dicari <i>sebagai teks biasa</i> — kamu cuma dapat 'produk tidak ditemukan', dan tak ada yang dieksekusi."
+    },
+    "glossary": [
+      {"t": "SQL", "d": "Bahasa untuk bertanya ke basis data, mis. <code>SELECT ... FROM ... WHERE ...</code>."},
+      {"t": "Payload", "d": "Input yang dirancang penyerang untuk memicu sebuah kerentanan."},
+      {"t": "UNION SELECT", "d": "Fitur SQL yang menggabungkan hasil query kedua ke query pertama — disalahgunakan untuk membaca tabel yang tak dimaksudkan tampil."},
+      {"t": "Parameterized query", "d": "Query di mana input dikirim terpisah dari teks SQL, sehingga tak akan pernah diperlakukan sebagai kode. Perbaikan utama SQLi."},
+      {"t": "XSS", "d": "Cross-Site Scripting — menyuntikkan HTML/JavaScript yang berjalan di browser pengguna lain."}
+    ],
+    "quiz": [
+      {"q": "Kenapa mengetik satu tanda kutip <code>'</code> sering mengungkap SQL injection?", "a": "Tanda kutip adalah penutup string di SQL. Kalau kutipmu sampai ke query tanpa di-escape, ia merusak sintaks SQL dan basis data memuntahkan error — menunjukkan inputmu diperlakukan sebagai kode, bukan sekadar data."},
+      {"q": "Apa beda SQL injection dan XSS?", "a": "SQL injection menyasar <b>basis data server</b> (menjalankan SQL-mu). XSS menyasar <b>browser pengguna lain</b> (menjalankan JavaScript-mu saat mereka membuka halaman). Keduanya injeksi, tapi ke interpreter yang berbeda."},
+      {"q": "Sebuah WAF (web application firewall) memblokir payload <code>' OR '1'='1</code>. Apakah aplikasi kini aman dari injeksi?", "a": "Tidak. WAF hanya menyaring pola yang dikenal dan bisa dilewati dengan encoding cerdik. Perbaikan sejati adalah parameterized query, yang membuat injeksi mustahil secara struktur."}
+    ]
+  },
+  "A04": {
+    "title": "Desain yang Tidak Aman",
+    "aka": "cacat logika bisnis · desain keamanan yang hilang",
+    "level": "Menengah",
+    "objectives": [
+      "Menjelaskan kenapa cacat pada <b>desain</b> berbeda dari cacat pada <b>kode</b>.",
+      "Memberi contoh aturan bisnis yang harus ditegakkan di server.",
+      "Menjelaskan apa itu 'abuse case'.",
+      "Menyadari bahwa sebagian cacat tak bisa diperbaiki dengan filter — logikanya yang harus berubah."
+    ],
+    "analogy": {
+      "icon": "🛒",
+      "title": "Aturan kasir yang bolong",
+      "body": "Sebuah swalayan membolehkanmu mengetik sendiri <i>jumlah</i> tiap barang di kasir mandiri. Seseorang mengetik <b>−3</b> apel. Mesin dengan patuh menghitung: −3 × Rp5.000 = <b>minus Rp15.000</b>, dan memberi mereka saldo toko. Tak ada yang 'rusak' — kalkulatornya bekerja sempurna. <b>Aturan</b> 'kamu tak bisa membeli jumlah negatif' memang tak pernah ditulis. Desain tak aman adalah aturan yang hilang, bukan salah ketik di kode."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Cacat pada <b>desain atau logikanya sendiri</b>, bukan bug pemrograman. Fitur berjalan persis seperti yang ditulis — tapi desainnya lupa satu aturan keamanan atau bisnis. Kamu tak bisa menambalnya dengan filter; desainnya yang harus berubah."},
+      {"h": "Cara kerjanya", "body": "Aplikasi memercayai nilai atau alur yang tak seharusnya: field jumlah tanpa aturan 'harus positif', pengembalian dana yang bisa negatif, langkah persetujuan yang bisa dipicu siapa saja, atau tak ada batas berapa kali sebuah aksi boleh dijalankan."},
+      {"h": "Contoh nyata", "body": "Di lab, <b>jumlah negatif</b> saat checkout membuat total di bawah nol (saldo toko gratis), <b>transfer negatif</b> justru mengkredit akunmu sendiri, atau kamu <b>menyetujui</b> pengeluaran besarmu sendiri karena tak ada pemisahan tugas. Masing-masing memakai input yang sepenuhnya sah dengan cara yang tak pernah dibayangkan perancang."},
+      {"h": "Kenapa penting", "body": "Menyebabkan penipuan dan kerugian finansial, dan sering tak terlihat oleh pemindai otomatis karena secara teknis tak ada yang 'cacat bentuk' — penyalahgunaan memakai input yang sah lewat fitur yang sah."},
+      {"h": "Cara menemukannya", "body": "Berpikirlah seperti penyalahguna, bukan cuma peretas. Untuk tiap alur kerja tanyakan: <i>aturan apa yang diasumsikan tapi tak ditegakkan?</i> Coba angka negatif, angka raksasa, melewati sebuah langkah, mengulang permintaan, atau melakukan aksi sebagai role yang salah."},
+      {"h": "Cara mencegahnya", "body": "Lakukan threat-model pada fitur <i>sebelum</i> membangunnya. Validasi aturan bisnis di server (jumlah &gt; 0, total &ge; 0). Tegakkan pemisahan tugas, persetujuan, dan batas laju. Tulis 'abuse case' bersama use case normal supaya 'apa yang bisa salah' dirancang sejak awal."}
+    ],
+    "walkthrough": {
+      "scenario": "Form transfer bank meminta penerima dan nominal, lalu menjalankan <code>pengirim.saldo -= nominal; penerima.saldo += nominal</code>.",
+      "steps": [
+        "Saldomu Rp0 dan kamu ingin lebih.",
+        "Kamu memulai transfer <i>ke dirimu sendiri</i> dan, di kotak nominal, mengetik angka <b>negatif</b>: <code>-1000000</code>.",
+        "Server tak pernah mengecek nominal &gt; 0, jadi ia menjalankan hitungan itu apa adanya.",
+        "<code>saldomu -= (-1000000)</code> menjadi <code>saldomu += 1000000</code> — kamu baru saja mengkredit dirimu sejuta.",
+        "Tanpa malware, tanpa kode eksploit — hanya tanda minus yang lupa dilarang perancang."
+      ],
+      "result": "Perbaikannya ada di desain, bukan filter: aturan transfer harus menyatakan <code>nominal &gt; 0</code> (dan mengecek dana) di server sebelum uang bergerak."
+    },
+    "glossary": [
+      {"t": "Logika bisnis", "d": "Aturan yang menjelaskan bagaimana fitur <i>seharusnya</i> berperilaku (mis. 'tak boleh transfer melebihi saldo')."},
+      {"t": "Abuse case", "d": "Skenario sengaja bermusuhan yang ditulis di sebelah use case normal — 'bagaimana kalau pengguna berbuat curang di sini?'"},
+      {"t": "Pemisahan tugas", "d": "Kontrol di mana orang yang <i>mengajukan</i> aksi tak boleh sama dengan yang <i>menyetujui</i>."},
+      {"t": "Threat modeling", "d": "Memikirkan bagaimana fitur bisa diserang <i>sebelum</i> dibangun, sehingga pertahanan dirancang sejak awal."},
+      {"t": "Validasi sisi-server", "d": "Mengecek aturan di server, tempat pengguna tak bisa mengutak-atiknya, bukan hanya di browser."}
+    ],
+    "quiz": [
+      {"q": "Kenapa cacat desain-tak-aman biasanya tak bisa diperbaiki dengan menambah filter input?", "a": "Karena inputnya sering <i>sah</i> (angka nyata, penerima nyata). Masalahnya adalah aturan yang hilang di logikanya sendiri, jadi desain — bukan penanganan input — yang harus berubah."},
+      {"q": "Sebuah checkout menerima jumlah <code>-5</code> dan menurunkan total. Aturan tunggal apa yang hilang?", "a": "Aturan sisi-server bahwa jumlah harus bilangan bulat positif (<code>jumlah &gt; 0</code>). Tanpa itu, nilai negatif mengalir langsung ke perhitungan harga."},
+      {"q": "Beri satu alasan pemindai otomatis sering melewatkan cacat ini.", "a": "Pemindai mencari input cacat-bentuk atau tampak jahat. Desain tak aman menyalahgunakan input <b>sah</b> lewat fitur <b>sah</b>, jadi tak ada yang tampak salah secara teknis bagi pemindai — butuh penalaran manusia tentang aturan bisnisnya."}
+    ]
+  },
+  "A05": {
+    "title": "Kesalahan Konfigurasi Keamanan",
+    "aka": "konfigurasi bawaan · error terlalu detail · file terekspos",
+    "level": "Pemula",
+    "objectives": [
+      "Menyebutkan kesalahan konfigurasi umum (debug menyala, password bawaan, file terekspos).",
+      "Menjelaskan kenapa folder <code>.env</code> atau <code>.git</code> tak boleh dijangkau dari web.",
+      "Memahami bagaimana stack trace membantu penyerang.",
+      "Menjelaskan 'aman secara default' dan kenapa harus diotomasi."
+    ],
+    "analogy": {
+      "icon": "🏠",
+      "title": "Rumah dengan kunci cadangan di bawah keset",
+      "body": "Kamu membeli rumah kokoh dengan kunci bagus — tapi kamu meninggalkan <i>buku manual pemasangan</i> di teras, PIN pabrik masih <code>0000</code>, dan kunci cadangan di bawah keset tempat semua orang mengintip. Rumahnya tidak dibangun jelek; ia di-<b>setting</b> jelek. Kesalahan konfigurasi keamanan adalah membiarkan padanan digitalnya tercecer: password bawaan, halaman debug, dan file seperti <code>.env</code> yang memuat kunci-kuncinya."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Perangkat lunaknya baik-baik saja, tapi <b>di-setting tak aman</b> — akun bawaan dibiarkan aktif, mode debug menyala di produksi, fitur tak perlu dinyalakan, atau file sensitif dibiarkan terjangkau oleh web server."},
+      {"h": "Cara kerjanya", "body": "Kasus umum: halaman debug dan stack trace ditampilkan ke pengguna (membocorkan path file, kode, dan rahasia), password admin bawaan atau lemah, listing direktori menyala, dan file konfigurasi atau backup (<code>.env</code>, <code>.git</code>, <code>backup.sql</code>) disajikan langsung oleh web server, plus header keamanan yang hilang."},
+      {"h": "Contoh nyata", "body": "Lab dikirim dengan DEBUG menyala, password admin bawaan, dan menyajikan <code>/.env</code>, <code>/.git/config</code>, serta <code>/backup.sql</code> secara langsung — yang membocorkan rahasia (kunci, password, dump basis data) yang dipakai untuk membobol lebih jauh. Satu lab bahkan punya endpoint sisa <code>/debug/config</code> yang mencetak seluruh konfigurasi."},
+      {"h": "Kenapa penting", "body": "Rahasia dan detail internal yang bocor menyerahkan kunci untuk mengeskalasi setiap serangan lain — satu <code>.env</code> yang terekspos bisa memuat password basis data dan kunci penandatangan untuk seluruh situs."},
+      {"h": "Cara menemukannya", "body": "Periksa <code>/robots.txt</code>, lalu coba file umum secara manual: <code>/.env</code>, <code>/.git/config</code>, <code>/backup.sql</code>, <code>/config.php.bak</code>. Picu sebuah error (mis. parameter rusak) untuk melihat apakah stack trace muncul. Uji kredensial bawaan seperti <code>admin/admin</code>."},
+      {"h": "Cara mencegahnya", "body": "Aman secara default: <b>matikan</b> debug di produksi, hapus akun bawaan, tolak akses ke dotfile dan backup di web server, tambah header keamanan, simpan file konfigurasi di luar web root, dan <b>otomasi</b> proses pengamanan supaya tiap deploy dikonfigurasi sama amannya."}
+    ],
+    "walkthrough": {
+      "scenario": "Kamu sedang menyelidiki sebuah situs dan ingin pijakan awal sebelum menyerang fitur apa pun.",
+      "steps": [
+        "Kamu menebak developer memakai file <code>.env</code> untuk rahasia, jadi kamu meminta <code>https://situs/.env</code> langsung.",
+        "Web server, yang salah dikonfigurasi hingga menyajikan dotfile, mengembalikannya sebagai teks biasa.",
+        "Di dalamnya kamu menemukan <code>DB_PASSWORD=...</code>, sebuah <code>SECRET_KEY=...</code>, dan <code>SSN_KEY=...</code> yang dipakai mengenkripsi data pribadi.",
+        "Satu file itu kini memberi makan beberapa serangan lain: password DB, kunci untuk memalsukan cookie sesi (A08), dan kunci untuk mendekripsi data yang bocor (A02).",
+        "Kamu tak mengeksploitasi bug pintar apa pun — server begitu saja menyerahkan kuncinya karena di-setting untuk menyajikan file yang seharusnya tidak."
+      ],
+      "result": "Satu aturan web server — tolak permintaan untuk <code>.env</code>, <code>.git</code>, dan file backup — menutup ini. Menyimpan rahasia di luar web root menutupnya untuk selamanya."
+    },
+    "glossary": [
+      {"t": "File .env", "d": "File berisi rahasia konfigurasi (password, kunci). Tak boleh pernah terjangkau dari web."},
+      {"t": "Folder .git", "d": "Data kontrol versi. Kalau terekspos, penyerang bisa mengunduh seluruh kode sumber dan riwayatnya."},
+      {"t": "Stack trace", "d": "Laporan error rinci yang ditujukan untuk developer. Ditampilkan ke pengguna, ia membocorkan path file, kode, dan kadang rahasia."},
+      {"t": "Mode debug", "d": "Pengaturan developer yang menampilkan error rinci dan alat bantu. Aman di lokal, berbahaya di produksi."},
+      {"t": "Header keamanan", "d": "Header respon HTTP (seperti <code>Content-Security-Policy</code>) yang menyuruh browser berperilaku lebih aman."}
+    ],
+    "quiz": [
+      {"q": "Kenapa membiarkan mode debug menyala di produksi berbahaya?", "a": "Mode debug menampilkan stack trace penuh dan internal ke pengunjung mana pun saat terjadi error — membocorkan path file, kode, dan kadang rahasia — dan sering mengaktifkan alat tambahan yang bisa disalahgunakan penyerang."},
+      {"q": "Situs mengembalikan kode sumbermu saat kamu meminta <code>/.git/config</code>. Apa kesalahan mendasarnya?", "a": "Web server menyajikan file yang seharusnya tak pernah publik. Folder <code>.git</code> (dan <code>.env</code>, backup) harus diblokir di server atau disimpan sepenuhnya di luar web root."},
+      {"q": "Kenapa pengamanan harus <b>diotomasi</b> ketimbang dikerjakan manual tiap deploy?", "a": "Langkah manual mudah terlupa, sehingga satu server berakhir dengan debug menyala atau password bawaan. Otomasi menerapkan konfigurasi aman yang sama setiap kali, menghapus kesalahan manusia."}
+    ]
+  },
+  "A06": {
+    "title": "Komponen Rentan dan Usang",
+    "aka": "pustaka dengan kerentanan diketahui · rantai pasok",
+    "level": "Menengah → Lanjut",
+    "objectives": [
+      "Menjelaskan bagaimana aplikasimu mewarisi kerentanan dari pustakanya.",
+      "Mendefinisikan apa itu <b>CVE</b>.",
+      "Memahami kenapa parser YAML/XML usang bisa menyebabkan eksekusi kode.",
+      "Menyebut alat yang memindai dependensi untuk masalah yang diketahui."
+    ],
+    "analogy": {
+      "icon": "🔧",
+      "title": "Onderdil mobil yang ditarik",
+      "body": "Kamu membangun mobil hebat, tapi satu baut di rem berasal dari pemasok yang belakangan menarik produk — baut itu diketahui mudah patah. Rancanganmu sempurna, namun mobilmu kini berbahaya gara-gara onderdil yang kamu beli. Perangkat lunak sama: kamu 'membeli' puluhan pustaka. Saat satu mendapat <b>CVE</b> publik (cacat yang diketahui dan diumumkan), setiap aplikasi yang memakai versi itu mewarisi bahayanya sampai onderdilnya diganti."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Aplikasimu bergantung pada pustaka dan framework buatan orang lain. Kalau salah satunya usang dan punya <b>kerentanan yang diketahui (CVE)</b>, aplikasimu mewarisinya — bahkan saat kodemu sendiri sempurna."},
+      {"h": "Cara kerjanya", "body": "Penyerang mencari tahu versi apa yang kamu jalankan (sering terlihat di halaman error, header, atau file lockfile) dan melepaskan eksploit publik untuk CVE yang diketahui. Kasus klasik: parser YAML atau XML tua yang membolehkan <b>deserialisasi</b> tak aman atau <b>XXE</b>, bug logging Log4Shell, atau framework web usang."},
+      {"h": "Contoh nyata", "body": "Lab mengunci <code>PyYAML</code> usang yang loader tak amannya mengubah file YAML rancangan menjadi <b>eksekusi kode jarak jauh</b>, serta <code>lxml</code> tua yang rentan XXE (membaca file server lewat XML jahat). Pemindai dependensi seperti <code>pip-audit</code> langsung menandai keduanya."},
+      {"h": "Kenapa penting", "body": "Kamu dapat apa pun yang diizinkan CVE-nya — sering <b>eksekusi kode jarak jauh</b>, hasil terburuk. Banyak kebocoran terbesar dalam sejarah bermula dari satu komponen tak ditambal yang dilupakan semua orang."},
+      {"h": "Cara menemukannya", "body": "Inventarisasi dependensimu dan versi persisnya, lalu jalankan Software Composition Analysis (<code>pip-audit</code>, <code>npm audit</code>, GitHub Dependabot, OWASP Dependency-Check) yang membandingkannya dengan basis data CVE publik."},
+      {"h": "Cara mencegahnya", "body": "Terus tambal dependensi, hapus yang tak lagi dipakai, langgan umpan CVE untuk yang kamu kirim, dan jalankan pemindai dependensi di pipeline CI supaya komponen rentan atau usang <b>menggagalkan build</b> sebelum sampai ke produksi."}
+    ],
+    "walkthrough": {
+      "scenario": "Sebuah aplikasi membolehkanmu mengunggah file setelan <code>.yaml</code>, dan <code>requirements.txt</code>-nya mengunci <code>PyYAML</code> lama.",
+      "steps": [
+        "Kamu mengecek versi yang dikunci dan mencari di basis data CVE — versi yang <code>yaml.load()</code>-nya tak aman secara default.",
+        "Pemuatan YAML tak aman bisa membangun objek Python sembarang, bukan cuma data biasa.",
+        "Kamu menyusun file YAML dengan tag khusus seperti <code>!!python/object/apply:os.system ['id']</code>.",
+        "Kamu mengunggahnya; aplikasi memanggil loader yang rentan, yang <b>menjalankan perintah</b> saat membangun objek.",
+        "Kamu beralih dari 'mengunggah file setelan' menjadi menjalankan perintah di server — eksekusi kode jarak jauh — tanpa menyentuh kode aplikasinya sendiri."
+      ],
+      "result": "Dua perbaikan: pakai loader aman (<code>yaml.safe_load</code>) yang hanya membangun data biasa, <b>dan</b> naikkan PyYAML ke versi yang sudah ditambal. Pemindai di CI akan mencegah versi lama itu dikirim."
+    },
+    "glossary": [
+      {"t": "Dependensi / pustaka", "d": "Kode pihak ketiga yang disertakan aplikasimu agar kamu tak menulis ulang semuanya sendiri."},
+      {"t": "CVE", "d": "Common Vulnerabilities and Exposures — entri katalog publik yang menggambarkan satu cacat keamanan spesifik, dengan id seperti <code>CVE-2020-1234</code>."},
+      {"t": "Deserialisasi", "d": "Mengubah data tersimpan/terkirim kembali menjadi objek hidup. Deserialisasi tak aman bisa membangun objek berbahaya dan menjalankan kode."},
+      {"t": "XXE", "d": "XML External Entity — menyalahgunakan parser XML untuk membaca file server atau membuatnya mengambil URL internal."},
+      {"t": "SCA / pemindai dependensi", "d": "Software Composition Analysis — alat yang mendaftar pustakamu dan menandai yang punya CVE diketahui (mis. <code>pip-audit</code>)."}
+    ],
+    "quiz": [
+      {"q": "Kodemu sendiri nol bug. Apakah aplikasimu tetap bisa rentan lewat A06?", "a": "Ya. Kalau pustaka yang kamu pakai punya CVE diketahui, aplikasimu mewarisi kerentanan itu tanpa peduli sebersih apa kodemu sendiri — sampai kamu memperbarui komponennya."},
+      {"q": "Kenapa <code>yaml.safe_load</code> lebih disukai daripada <code>yaml.load</code>?", "a": "Loader aman hanya membangun tipe data biasa (string, list, dict). Loader tak aman bisa menyusun objek sembarang, yang disalahgunakan input rancangan untuk menjalankan kode (RCE)."},
+      {"q": "Apa gunanya menjalankan pemindai dependensi di CI?", "a": "Ia otomatis mengecek tiap build terhadap basis data CVE dan menggagalkan build jika ada komponen rentan atau usang — menangkap masalah sebelum sampai ke produksi, bukan setelah kebocoran."}
+    ]
+  },
+  "A07": {
+    "title": "Kegagalan Identifikasi dan Autentikasi",
+    "aka": "autentikasi rusak · kredensial & sesi lemah",
+    "level": "Pemula → Menengah",
+    "objectives": [
+      "Menjelaskan apa itu brute force dan kenapa rate limiting menghentikannya.",
+      "Memahami kenapa PIN 4 digit itu lemah.",
+      "Mengenali token sesi yang bisa dipalsukan (mis. <code>base64(username)</code>).",
+      "Menyebut pertahanan: lockout, MFA, dan id sesi acak yang panjang."
+    ],
+    "analogy": {
+      "icon": "🔐",
+      "title": "Gembok sepeda dan gelang festival",
+      "body": "Gembok PIN 4 digit hanya punya 10.000 kombinasi — pencuri sabar tinggal mencoba 0000, 0001, 0002… dan membukanya dalam sehari. Itulah <b>brute force</b>, dan gembok yang baik melawan dengan macet setelah beberapa salah coba (<b>lockout</b>). Kini soal token 'ingat saya': bayangkan gelang festival yang cuma bertuliskan namamu dengan teks biasa. Siapa pun bisa menulis gelang <i>sendiri</i> bertuliskan 'ADMIN' lalu masuk. Token yang aman justru seperti gelang hologram yang tak bisa dipalsukan."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Kelemahan dalam <b>membuktikan siapa seorang pengguna</b> — membiarkan penyerang menebak, mem-brute-force, atau melewati login dan sesi yang membuatmu tetap masuk."},
+      {"h": "Cara kerjanya", "body": "Tak ada rate limiting atau lockout (jadi penyerang mencoba password tanpa henti), password lemah atau bawaan, PIN numerik pendek, token sesi yang bisa diprediksi atau <b>dipalsukan</b>, tak ada autentikasi multi-faktor (MFA), dan sesi yang tak pernah kedaluwarsa."},
+      {"h": "Contoh nyata", "body": "Lab membolehkan percobaan login tak terbatas, jadi kamu bisa mem-brute-force password admin atau <b>PIN 4 digit</b> (hanya 10.000 opsi) dengan skrip pendek. Cookie 'ingat saya' di lab lain cuma <code>base64(username)</code> — kamu men-decode-nya, mengganti nama menjadi <code>admin</code>, meng-encode ulang, dan kamu login sebagai admin."},
+      {"h": "Kenapa penting", "body": "Langsung mengarah ke pengambilalihan akun — termasuk akun admin dan semua yang bisa dilakukannya. Karena orang memakai password yang sama, kebocoran di sini sering membuka akun mereka yang lain juga."},
+      {"h": "Cara menemukannya", "body": "Uji apakah login salah berulang pernah diblokir (rate limiting / lockout). Coba password bawaan dan umum. Periksa token sesi dan cookie 'ingat saya' — apakah panjang, acak, dan ditandatangani, atau sesuatu yang bisa ditebak, di-decode, dan diedit?"},
+      {"h": "Cara mencegahnya", "body": "Batasi laju dan kunci akun setelah beberapa kegagalan, larang password lemah dan yang sudah bocor, wajibkan <b>MFA</b> untuk akun sensitif, dan pakai id sesi acak yang panjang (atau token yang <i>ditandatangani</i> dengan benar) yang <b>kedaluwarsa</b>. Catat login gagal supaya brute force terlihat."}
+    ],
+    "walkthrough": {
+      "scenario": "Setelah login, situs memasang cookie <code>remember=YWRtaW4</code> untuk membuatmu tetap masuk.",
+      "steps": [
+        "Kamu melihat <code>YWRtaW4</code> mirip base64. Kamu men-decode-nya dan terbaca <code>admin</code>... tunggu, punyamu harusnya namamu sendiri.",
+        "Kamu login sebagai pengguna biasamu dan mengecek cookie — ia ter-decode menjadi <code>budi</code>, username-mu. Jadi token itu cuma <code>base64(username)</code>, tanpa tanda tangan.",
+        "Kamu ambil kata <code>admin</code> dan meng-encode-nya sendiri dengan base64, mendapat <code>YWRtaW4=</code>.",
+        "Kamu ganti nilai cookie-mu dengan itu lalu muat ulang halaman.",
+        "Server men-decode-nya, membaca <code>admin</code>, dan memercayainya — kamu kini administrator, tanpa perlu password."
+      ],
+      "result": "Token yang aman harus <b>ditandatangani</b> (atau berupa id acak panjang yang disimpan di server), sehingga mengubah username membatalkannya. Meng-encode sebuah nama bukanlah autentikasi."
+    },
+    "glossary": [
+      {"t": "Brute force", "d": "Mencoba banyak password atau PIN secara otomatis sampai satu berhasil."},
+      {"t": "Rate limiting / lockout", "d": "Memblokir atau memperlambat percobaan berikutnya setelah beberapa kegagalan, yang mematahkan brute force."},
+      {"t": "Token sesi", "d": "Nilai (biasanya cookie) yang membuatmu tetap login setelah memasukkan password."},
+      {"t": "Token yang bisa dipalsukan", "d": "Token yang bisa dibuat atau diubah penyerang sendiri karena tak ditandatangani atau tak acak."},
+      {"t": "MFA", "d": "Multi-Factor Authentication — mewajibkan bukti kedua (seperti kode di ponsel) selain password."}
+    ],
+    "quiz": [
+      {"q": "Kenapa PIN 4 digit lemah kalau tak ada lockout?", "a": "Hanya ada 10.000 PIN mungkin. Tanpa lockout atau rate limit, sebuah skrip bisa mencoba semuanya dalam hitungan detik sampai menit dan dijamin menemukan yang benar."},
+      {"q": "Cookie 'ingat saya' ter-decode rapi dari base64 menjadi username-mu. Kenapa itu berbahaya?", "a": "Artinya token itu cuma namamu tanpa tanda tangan. Penyerang bisa meng-encode <code>admin</code> dengan cara sama dan menyamar sebagai admin — server tak punya cara membedakan bahwa itu dipalsukan."},
+      {"q": "Sebut dua pertahanan yang bersama menghentikan sebagian besar serangan autentikasi.", "a": "Rate limiting / lockout akun (menghentikan brute force) dan MFA (password yang dicuri atau ditebak saja tak lagi cukup). Token sesi yang panjang, ditandatangani, dan kedaluwarsa melengkapinya."}
+    ]
+  },
+  "A08": {
+    "title": "Kegagalan Integritas Perangkat Lunak dan Data",
+    "aka": "deserialisasi tak aman · pembaruan tak ditandatangani · penyalahgunaan JWT",
+    "level": "Lanjut",
+    "objectives": [
+      "Menjelaskan arti 'memercayai data tanpa memverifikasi integritasnya'.",
+      "Memahami kenapa deserialisasi data tak tepercaya bisa menjalankan kode.",
+      "Membaca sebuah JWT dan tahu kenapa <code>alg:none</code> berbahaya.",
+      "Menjelaskan bagaimana kunci penandatangan yang bocor membuat penyerang memalsukan token."
+    ],
+    "analogy": {
+      "icon": "✉️",
+      "title": "Surat bersegel",
+      "body": "Perintah raja datang tersegel dengan cap lilin uniknya. Pengawal menurut karena segelnya membuktikan surat itu asli dan tak diubah. Kini bayangkan pengawal menerima <i>surat apa pun</i>, atau surat yang di atasnya tertulis 'yang ini tak perlu segel' (itulah <code>alg:none</code>), atau cap raja dicuri (kunci penandatangan yang bocor). Tiba-tiba siapa pun bisa mengirim perintah. Kegagalan integritas adalah memercayai pesan tanpa memeriksa segelnya dengan benar."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "<b>Memercayai kode atau data tanpa memverifikasi integritasnya</b> — mengasumsikan sesuatu tak dirusak padahal tak ada pengecekan yang benar-benar membuktikannya."},
+      {"h": "Cara kerjanya", "body": "Contoh: mendeserialisasi data yang dikendalikan penyerang (<code>pickle</code>, Java, YAML) yang diam-diam membangun objek berbahaya dan menjalankan kode (RCE); menerima <b>JWT</b> yang header-nya sendiri berkata 'tanpa tanda tangan' (<code>alg:none</code>) atau yang ditandatangani dengan rahasia bocor atau lemah; atau memperbarui perangkat lunak otomatis dari sumber yang tanda tangannya tak pernah dicek."},
+      {"h": "Contoh nyata", "body": "Lab menerima JWT dengan <code>alg:none</code> atau yang ditandatangani rahasia lemah yang bisa ditebak untuk menjadikanmu admin; mendeserialisasi cookie <code>pickle</code> jahat menjadi perintah shell (RCE); dan membiarkanmu memalsukan cookie sesi Flask yang valid begitu kamu membocorkan <code>SECRET_KEY</code>-nya (lihat A05)."},
+      {"h": "Kenapa penting", "body": "Mengarah ke eskalasi hak akses (menjadi admin), eksekusi kode jarak jauh, dan kompromi rantai pasok di mana pembaruan yang diracuni menulari semua orang yang memasangnya."},
+      {"h": "Cara menemukannya", "body": "Cari data terserialisasi di cookie dan parameter (blob base64 panjang). Untuk JWT, cek bagaimana field <code>alg</code> ditangani — apakah server menerima <code>none</code>, atau algoritma berbeda dari yang diharapkan? Untuk pembaruan dan paket, tanyakan: apakah tanda tangannya benar-benar diverifikasi?"},
+      {"h": "Cara mencegahnya", "body": "Jangan pernah mendeserialisasi data tak tepercaya dengan format tak aman — pakai JSON biasa atau loader aman. Verifikasi tanda tangan dan <b>kunci algoritma yang diterima</b> (tolak <code>none</code> dan algoritma tak terduga). Jaga kunci penandatangan tetap rahasia dan putar jika bocor. Tandatangani dan verifikasi pembaruan perangkat lunak serta artefak build."}
+    ],
+    "walkthrough": {
+      "scenario": "Kamu login dan menerima JWT yang ter-decode menjadi <code>{\"user\":\"budi\",\"role\":\"user\"}</code>.",
+      "steps": [
+        "JWT punya tiga bagian base64: <b>header</b>.<b>payload</b>.<b>signature</b>. Kamu men-decode header dan melihat <code>{\"alg\":\"HS256\"}</code>.",
+        "Kamu ingin jadi admin, jadi kamu mengubah payload menjadi <code>{\"user\":\"budi\",\"role\":\"admin\"}</code>.",
+        "Normalnya tanda tangan tak lagi cocok — tapi kamu menguji cacat klasik: kamu mengubah header menjadi <code>{\"alg\":\"none\"}</code> dan menghapus bagian signature seluruhnya.",
+        "Server yang rentan melihat <code>alg:none</code>, memutuskan 'tak perlu tanda tangan', dan menerima payload editanmu sebagai asli.",
+        "Aplikasi kini percaya kamu <code>role: admin</code>. Kalau <code>alg:none</code> diblokir, cadangannya adalah mem-brute-force rahasia penandatangan yang lemah lalu menandatangani ulang token dengan benar."
+      ],
+      "result": "Server harus <b>mengunci algoritma</b> (hanya menerima <code>HS256</code>, tak pernah <code>none</code>) dan memverifikasi tanda tangan dengan kunci rahasia yang kuat. Maka token editan akan ditolak."
+    },
+    "glossary": [
+      {"t": "Integritas", "d": "Jaminan bahwa data atau kode tak berubah sejak dibuat atau ditandatangani."},
+      {"t": "Serialisasi / deserialisasi", "d": "Mengubah objek ke bentuk yang bisa disimpan/dikirim dan sebaliknya. Deserialisasi tak aman atas data penyerang bisa menjalankan kode."},
+      {"t": "JWT", "d": "JSON Web Token — token bertanda tangan (header.payload.signature) untuk membawa info login seperti role-mu."},
+      {"t": "alg:none", "d": "Nilai header JWT yang mengklaim token tak butuh tanda tangan. Server yang menghormatinya bisa disuapi token palsu."},
+      {"t": "Kunci penandatangan / rahasia", "d": "Rahasia yang dipakai menandatangani token atau cookie. Kalau bocor atau lemah, penyerang bisa memalsukan yang valid."}
+    ],
+    "quiz": [
+      {"q": "Kenapa mendeserialisasi blob <code>pickle</code> tak tepercaya berbahaya?", "a": "Format seperti pickle bisa merekonstruksi objek sembarang bahkan menjalankan kode sebagai bagian dari pemuatan. Menyuapinya data yang dikendalikan penyerang karena itu bisa mengeksekusi perintah di server (RCE)."},
+      {"q": "Apa yang salah dengan server yang menerima header JWT <code>alg:none</code>?", "a": "Artinya server akan memercayai token <b>tanpa tanda tangan</b>. Penyerang bisa mengedit payload (mis. set role=admin) dan menghapus tanda tangan, dan server menerimanya sebagai asli."},
+      {"q": "Kamu membocorkan <code>SECRET_KEY</code> sebuah situs. Kenapa itu bencana untuk cookie sesi?", "a": "Kunci penandatangan itulah yang membuat cookie tak bisa dipalsukan. Dengan kuncinya, penyerang bisa menyusun dan menandatangani cookie sesinya sendiri dengan benar (mis. sebagai admin), dan server akan menerimanya sebagai sah."}
+    ]
+  },
+  "A09": {
+    "title": "Kegagalan Pencatatan dan Pemantauan Keamanan",
+    "aka": "logging tak memadai · tak ada deteksi atau peringatan",
+    "level": "Pemula",
+    "objectives": [
+      "Menjelaskan kenapa mencatat peristiwa keamanan itu penting.",
+      "Menyebut peristiwa yang harus dicatat (login gagal, aksi admin).",
+      "Memahami beda antara logging dan <b>pemantauan/peringatan</b>.",
+      "Menjelaskan kenapa deteksi terlambat memperparah kebocoran."
+    ],
+    "analogy": {
+      "icon": "📹",
+      "title": "Toko tanpa CCTV",
+      "body": "Sebuah toko kemalingan. Pemiliknya ingin tahu siapa pelakunya — tapi tak ada kamera, tak ada catatan, tak ada apa pun. Bahkan kalau ada kamera, jika tak ada yang pernah menonton layarnya, pencurian tetap tak disadari sampai raknya kosong. Logging adalah memasang kameranya; <b>pemantauan dan peringatan</b> adalah benar-benar menontonnya dan mendapat getar ponsel saat ada yang mencurigakan. Tanpa keduanya, serangan berlangsung tak terlihat."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Tidak mencatat peristiwa yang relevan-keamanan — atau mencatatnya tapi tak pernah mengawasi atau memberi peringatan — sehingga serangan berlangsung <b>tak terlihat</b> dan tak terdeteksi lama sekali."},
+      {"h": "Cara kerjanya", "body": "Aplikasi tak mencatat login gagal, penolakan kontrol akses, atau perubahan hak akses; atau log ada tapi tak ada yang memantaunya dan tak ada peringatan atas pola mencurigakan (seperti 500 login gagal dalam semenit)."},
+      {"h": "Contoh nyata", "body": "Di lab kamu mem-brute-force login, memalsukan token, dan memindahkan uang — lalu membuka log audit dan mendapati <b>tak satu pun tercatat</b>. Di perusahaan nyata, kesunyian itulah yang membuat penyusup bisa bertahan berbulan-bulan."},
+      {"h": "Kenapa penting", "body": "Kebocoran terdeteksi terlambat — rata-rata industri diukur dalam <i>bulan</i> — yang memberi penyerang waktu mencuri lebih banyak, menyebar lebih jauh, dan menutupi jejak. Tanpa log, respons insiden dan forensik nyaris mustahil."},
+      {"h": "Cara menemukannya", "body": "Setelah melakukan serangan, cek apa (kalau ada) yang tercatat. Apakah kegagalan autentikasi, aksi admin, dan anomali terekam dengan detail cukup? Dan yang krusial — apakah ada yang bisa benar-benar diberi peringatan, atau lognya cuma menganggur?"},
+      {"h": "Cara mencegahnya", "body": "Catat peristiwa keamanan dengan konteks cukup (siapa, apa, kapan, dari mana), pusatkan di penyimpanan yang bukti-rusaknya jelas, dan pasang <b>peringatan</b> pada ambang batas (mis. banyak login gagal). Lalu uji secara rutin bahwa deteksimu benar-benar berbunyi — alarm yang tak diuji bukan alarm."}
+    ],
+    "walkthrough": {
+      "scenario": "Kamu baru saja mem-brute-force password admin lewat 3.000 percobaan dan berhasil login.",
+      "steps": [
+        "3.000 login gagal dari satu tempat dalam beberapa menit adalah sekeras-kerasnya suara serangan.",
+        "Kamu berharap akun terkunci, atau admin diberi peringatan — tapi tak terjadi apa-apa.",
+        "Kamu membuka log audit aplikasi untuk melihat jejakmu sendiri.",
+        "<b>Tak ada catatan</b> percobaan gagal, dan tak ada catatan login admin yang berhasil pula.",
+        "Artinya penyusupan nyata takkan meninggalkan bukti dan takkan memicu alarm — para pembela buta."
+      ],
+      "result": "Setiap login gagal dan setiap aksi admin harus dicatat dengan waktu dan sumber, dikirim ke sistem terpusat, dan peringatan harus berbunyi saat ledakan kegagalan. Deteksi mengubah kebocoran senyap menjadi tertangkap."
+    },
+    "glossary": [
+      {"t": "Log audit", "d": "Catatan peristiwa relevan-keamanan (login, aksi admin, perubahan izin) yang disimpan untuk ditinjau."},
+      {"t": "Pemantauan", "d": "Aktif mengawasi log dan metrik untuk tanda serangan — bukan sekadar menyimpannya."},
+      {"t": "Peringatan (alerting)", "d": "Otomatis memberi tahu seseorang saat pola mencurigakan terdeteksi (mis. banyak login gagal)."},
+      {"t": "Dwell time", "d": "Berapa lama penyerang bertahan tak terdeteksi di dalam sistem. Logging buruk membuatnya lebih lama."},
+      {"t": "Bukti-rusak jelas (tamper-evident)", "d": "Menyimpan log sehingga siapa pun yang mengubah atau menghapusnya meninggalkan jejak."}
+    ],
+    "quiz": [
+      {"q": "Apakah cukup sekadar menulis log ke file?", "a": "Tidak. Log hanya berguna kalau ada (seseorang atau sesuatu) yang <b>mengawasinya</b> dan bisa <b>diberi peringatan</b>. Log yang tak ditinjau tak menghentikan bahkan mendeteksi serangan — hanya membantu forensik setelah kerusakan."},
+      {"q": "Sebut dua peristiwa yang harus selalu dicatat.", "a": "Percobaan login gagal dan aksi administratif/berhak-tinggi (juga penolakan kontrol akses dan perubahan izin). Inilah peristiwa yang mengungkap brute force dan penyalahgunaan akun."},
+      {"q": "Kenapa logging buruk membuat kebocoran lebih merusak?", "a": "Serangan tak terdeteksi jauh lebih lama (rata-rata berbulan-bulan), jadi penyerang mencuri lebih banyak dan menyebar lebih jauh, dan tanpa log tim tak bisa merekonstruksi apa yang terjadi untuk membendung dan memulihkan."}
+    ]
+  },
+  "A10": {
+    "title": "Server-Side Request Forgery (SSRF)",
+    "aka": "SSRF",
+    "level": "Menengah → Lanjut",
+    "objectives": [
+      "Menjelaskan bagaimana SSRF membuat <b>server</b> mengirim permintaan untuk penyerang.",
+      "Memahami kenapa alamat internal seperti <code>127.0.0.1</code> jadi sasaran.",
+      "Tahu apa itu metadata cloud (<code>169.254.169.254</code>) dan kenapa berbahaya.",
+      "Menjelaskan kenapa pemblokiran harus terjadi <i>setelah</i> resolusi DNS."
+    ],
+    "analogy": {
+      "icon": "📞",
+      "title": "Menipu resepsionis agar menelepon",
+      "body": "Kamu tak bisa menelepon ekstensi pribadi CEO langsung — operator memblokir orang luar. Jadi kamu malah meminta <b>resepsionis</b>: 'Tolong hubungi ekstensi 100 dan bacakan apa pun yang mereka katakan.' Resepsionis ada <i>di dalam</i> gedung dan tepercaya, jadi panggilan tersambung dan mereka menyampaikan jawabannya. SSRF persis begitu: kamu tak bisa menjangkau sistem internal, tapi kamu menipu server agar menjangkaunya <i>untukmu</i> dan menyerahkan jawabannya."
+    },
+    "sections": [
+      {"h": "Apa ini", "body": "Menipu <b>server</b> agar membuat permintaan ke tujuan yang dipilih <b>penyerang</b> — sering ke sistem internal yang tak mungkin dijangkau penyerang langsung dari luar."},
+      {"h": "Cara kerjanya", "body": "Sebuah fitur mengambil URL yang kamu berikan — impor-dari-URL, webhook, pratinjau tautan, 'tes konektivitas', atau pengambilan PDF/gambar. Kalau tujuannya tak divalidasi, kamu mengarahkannya ke layanan internal (<code>127.0.0.1</code>, IP privat seperti <code>10.x</code> / <code>192.168.x</code>) atau alamat <b>metadata</b> cloud (<code>169.254.169.254</code>), dan server tepercaya mengambilnya lalu mengembalikan responnya kepadamu."},
+      {"h": "Contoh nyata", "body": "'Tes konektivitas' perangkat di sebuah lab membolehkanmu memasukkan URL untuk dicek. Kamu memasukkan <code>http://127.0.0.1:8005/internal/controller</code> — endpoint yang hanya menerima permintaan lokal — dan server dengan patuh mengambilnya lalu menyerahkan kembali rahasia internal (kunci penandatangan JWT) yang membuka tahap serangan berikutnya."},
+      {"h": "Kenapa penting", "body": "Memberi akses ke layanan khusus-internal dan panel admin, dan membaca metadata cloud sering berarti mencuri kredensial cloud server → pengambilalihan akun penuh. SSRF juga bisa dipakai memetakan (port-scan) jaringan internal."},
+      {"h": "Cara menemukannya", "body": "Temukan fitur apa pun yang mengambil URL atau host yang kamu kendalikan, lalu arahkan ke <code>localhost</code> / <code>127.0.0.1</code>, rentang IP privat, dan IP metadata <code>169.254.169.254</code>, dan perhatikan apakah responnya kembali."},
+      {"h": "Cara mencegahnya", "body": "Allow-list persis tujuan mana yang diizinkan (skema dan host). Resolusikan nama DNS lebih dulu, lalu <b>blokir rentang IP privat, loopback, dan metadata setelah resolusi</b> (untuk mematahkan trik DNS-rebinding). Nonaktifkan redirect, dan isolasi lalu lintas keluar di lapisan jaringan agar sebuah pengambilan tak bisa menjangkau sistem internal sama sekali."}
+    ],
+    "walkthrough": {
+      "scenario": "Aplikasi gedung pintar punya kotak 'Tes konektivitas' tempat kamu mengetik URL perangkat dan ia melaporkan apakah perangkat menjawab.",
+      "steps": [
+        "Kotak itu ditujukan untuk alamat perangkat, tapi ia akan mengambil URL <i>apa pun</i> yang kamu beri — permintaannya datang dari server, bukan browser-mu.",
+        "Kamu tahu ada endpoint khusus-internal di <code>http://127.0.0.1:8005/internal/controller</code> yang menolak koneksi dari dunia luar.",
+        "Kamu menempel URL internal itu ke kotak konektivitas lalu mengirim.",
+        "Server — yang <i>memang</i> berada di dalam — membuat permintaan ke <code>127.0.0.1</code> miliknya sendiri dan mendapat respon valid.",
+        "Aplikasi menampilkan balasannya kepadamu, yang memuat rahasia internal (kunci penandatangan controller). Kamu baru saja membaca sesuatu yang tak mungkin kamu jangkau langsung."
+      ],
+      "result": "Perbaikannya: validasi tujuan terhadap allow-list dan, setelah meresolusikan DNS, tolak IP loopback/privat/metadata — plus isolasi jaringan server agar layanan internal <code>127.0.0.1</code> tak terjangkau lewat fitur pengambilan."
+    },
+    "glossary": [
+      {"t": "SSRF", "d": "Server-Side Request Forgery — membuat server mengeluarkan permintaan ke sasaran yang dipilih penyerang."},
+      {"t": "127.0.0.1 / localhost", "d": "Alamat mesin itu sendiri. Layanan di sini biasanya ditujukan hanya untuk penggunaan internal."},
+      {"t": "Rentang IP privat", "d": "Alamat seperti <code>10.x</code>, <code>172.16–31.x</code>, <code>192.168.x</code> yang dipakai di dalam jaringan, tak terjangkau dari internet."},
+      {"t": "Metadata cloud (169.254.169.254)", "d": "Alamat internal khusus di server cloud yang bisa mengembalikan kredensial — sasaran utama SSRF."},
+      {"t": "DNS rebinding", "d": "Trik di mana sebuah hostname meresolusi ke IP aman saat validasi, lalu ke IP internal saat pengambilan sebenarnya."}
+    ],
+    "quiz": [
+      {"q": "Dalam SSRF, siapa sebenarnya yang mengirim permintaan jahat — kamu atau server?", "a": "<b>Server</b> yang mengirimnya. Kamu hanya menyediakan URL-nya; server mengambilnya dari posisinya yang tepercaya, itulah kenapa ia bisa menjangkau sistem internal yang tak bisa kamu jangkau."},
+      {"q": "Kenapa <code>169.254.169.254</code> jadi sasaran SSRF yang begitu diincar di server cloud?", "a": "Itu endpoint metadata cloud, yang bisa menyerahkan kembali kredensial cloud server. Mencurinya sering berarti mengambil alih seluruh akun cloud."},
+      {"q": "Kenapa pemblokiran IP privat/loopback harus terjadi <i>setelah</i> resolusi DNS?", "a": "Karena sebuah hostname bisa meresolusi ke IP tak berbahaya saat pengecekan validasi lalu ke IP internal saat permintaan sebenarnya dibuat (DNS rebinding). Mengecek IP yang teresolusi pada saat pengambilan menutup celah itu."}
+    ]
+  }
+}

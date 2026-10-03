@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Search results for','Hasil pencarian untuk') }} "{{ q }}"</h1>
+{% if error %}<div class="alert bad">{{ tr('Database error:','Error database:') }} {{ error }}</div>{% endif %}
+{% if results %}
+<table>
+  <tr><th>#</th><th>{{ tr('Name','Nama') }}</th><th>{{ tr('Description','Deskripsi') }}</th><th>{{ tr('Price','Harga') }}</th></tr>
+  {% for r in results %}
+  <tr><td>{{ r['id'] }}</td><td>{{ r['name'] }}</td><td>{{ r['description'] }}</td>
+      <td>{{ r['price'] }}</td></tr>
+  {% endfor %}
+</table>
+{% elif q and not error %}
+<p class="muted">{{ tr('No products matched your search.','Tidak ada produk yang cocok.') }}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Import profile photo','Impor foto profil') }}</h1>
+<p class="muted">{{ tr("Paste a URL to your photo and we'll fetch it from our servers.",
+                      'Tempel URL fotomu dan kami akan mengambilnya dari server kami.') }}</p>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if error %}<div class="alert bad">{{ error }}</div>{% endif %}
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>{{ tr('Image URL','URL gambar') }}</label><input name="url" type="text" placeholder="https://example.com/me.jpg">
+    <br><br><button class="btn">{{ tr('Fetch','Ambil') }}</button>
+  </form>
+</div>
+{% if content %}<h3>{{ tr('Fetched content','Konten yang diambil') }}</h3><pre>{{ content }}</pre>{% endif %}
+{% endblock %}

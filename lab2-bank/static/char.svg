@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="820" viewBox="0 0 600 820"><g opacity="0.62">
+  <path d="M56,820 C66,662 168,588 300,588 C432,588 534,662 544,820 Z" fill="#0a84ff" fill-opacity="0.07" stroke="#0a84ff" stroke-width="2.5" stroke-opacity="0.55"/>
+  <path d="M256,556 h88 v42 q-44,26 -88,0 Z" fill="#0a84ff" fill-opacity="0.07" stroke="#0a84ff" stroke-width="2" stroke-opacity="0.45"/>
+  <ellipse cx="300" cy="430" rx="118" ry="140" fill="#0a84ff" fill-opacity="0.07" stroke="#0a84ff" stroke-width="2.5" stroke-opacity="0.6"/>
+  <path d="M186,392 C150,540 168,636 214,676 L246,610 C222,528 224,452 240,398 Z" fill="#22e0ff" fill-opacity="0.12" stroke="#22e0ff" stroke-width="2"/>
+  <path d="M414,392 C450,540 432,636 386,676 L354,610 C378,528 376,452 360,398 Z" fill="#22e0ff" fill-opacity="0.12" stroke="#22e0ff" stroke-width="2"/>
+  <rect x="212" y="414" width="176" height="24" rx="10" fill="#22e0ff" fill-opacity="0.2" stroke="#22e0ff" stroke-width="2.5"/>
+  <line x1="224" y1="426" x2="376" y2="426" stroke="#22e0ff" stroke-width="2" stroke-opacity="0.9"/>
+  <g stroke="#0a84ff" stroke-width="3" stroke-opacity="0.4" fill="none">
+    <path d="M44,70 h64 M44,70 v64"/><path d="M556,70 h-64 M556,70 v64"/>
+    <path d="M44,772 h64 M44,772 v-64"/><path d="M556,772 h-64 M556,772 v-64"/>
+  </g>
+  <text x="34" y="430" fill="#22e0ff" fill-opacity="0.55" font-family="monospace" font-size="19" letter-spacing="7" transform="rotate(-90 34 430)">THE NETRUNNER</text>
+</g></svg>

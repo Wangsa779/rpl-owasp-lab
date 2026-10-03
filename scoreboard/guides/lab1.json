@@ -1,0 +1,113 @@
+{
+  "lab": "NovaShop",
+  "intro": "E-commerce store. 10 flags, one per OWASP Top 10 (2021) category. Log in as a customer first: alice / Sunshine1.",
+  "order": "A05 → A03 → A02 → A07 → A01 → A04 → A10 → A08 → A06 → A09 (A06 & A09 need admin from A08).",
+  "vulns": [
+    {
+      "code": "A01", "name": "Broken Access Control (IDOR)",
+      "where": "/lab1/account/order/<id>",
+      "hint": "Customers can view their own orders. Look at the order URL — does the server check the order belongs to you?",
+      "steps": [
+        "Log in (e.g. <code>alice</code> / <code>Sunshine1</code>) and open <b>My orders</b>.",
+        "View one of your orders and look at the URL: <code>/lab1/account/order/1001</code>.",
+        "Change the id to another order, e.g. <code>/lab1/account/order/1337</code> (an admin order).",
+        "Read the order <b>note</b> field — the flag is there."
+      ]
+    },
+    {
+      "code": "A02", "name": "Cryptographic Failures",
+      "where": "/lab1/backup.sql",
+      "hint": "Sensitive data is stored badly. Is there a database backup sitting in the web root?",
+      "steps": [
+        "Fetch <code>/lab1/backup.sql</code> in your browser.",
+        "It dumps stored cards with full numbers and CVVs in <b>plaintext</b>.",
+        "The admin card's note field contains the flag.",
+        "(Bonus lesson: user passwords are stored as unsalted MD5 — instantly crackable.)"
+      ]
+    },
+    {
+      "code": "A03", "name": "Injection (SQL injection)",
+      "where": "/lab1/search?q=",
+      "hint": "The product search builds its SQL by gluing your input into the query. Try a single quote.",
+      "steps": [
+        "Search for <code>'</code> (a single quote) — if the page shows a database error, it's injectable.",
+        "The results table has 4 columns, so UNION-select the secret table:",
+        "<code>/lab1/search?q=x' UNION SELECT id,name,value,0 FROM app_secrets-- -</code>",
+        "The flag (and the JWT signing secret <code>s3cr3t</code>) appears in the results — save that secret for A08."
+      ]
+    },
+    {
+      "code": "A04", "name": "Insecure Design (negative quantity)",
+      "where": "/lab1/checkout",
+      "hint": "The cart trusts the quantity field. There's no check that it's positive — what does a NEGATIVE quantity do to the total?",
+      "steps": [
+        "Open any product page and set the quantity to <code>-5</code>, then add to cart.",
+        "Go to the cart, then <b>Proceed to checkout</b>.",
+        "Place the order. The total drops below $0 (store credit) and the flag appears."
+      ]
+    },
+    {
+      "code": "A05", "name": "Security Misconfiguration",
+      "where": "/lab1/.env",
+      "hint": "/robots.txt is a map of things the developer tried to hide. Fetch them directly.",
+      "steps": [
+        "Fetch <code>/lab1/robots.txt</code> — it lists disallowed paths.",
+        "Fetch <code>/lab1/.env</code> — the environment file is served as plain text.",
+        "The flag is in the file (along with the app secret and the default admin password — useful for A07/A08)."
+      ]
+    },
+    {
+      "code": "A06", "name": "Vulnerable & Outdated Components (RCE)",
+      "where": "/lab1/admin/import", "depends": "A08",
+      "hint": "You need admin access first (A08). The bulk-import feature parses YAML with an outdated, unsafe loader that builds Python objects from your input.",
+      "steps": [
+        "Get into the admin console first via A08, then open <b>Bulk product import</b> (<code>/lab1/admin/import</code>).",
+        "Submit a YAML payload that constructs an object to read a server file:",
+        "<code>!!python/object/apply:builtins.eval [\"open('secret_a06.txt').read()\"]</code>",
+        "The \"parsed result\" preview shows the file's contents — that's the flag. (Full command execution also works, e.g. running <code>id</code>.)"
+      ]
+    },
+    {
+      "code": "A07", "name": "Identification & Authentication Failures",
+      "where": "/lab1/login",
+      "hint": "The login has no rate limiting and no lockout, and the admin account uses a default password. A tiny wordlist will do.",
+      "steps": [
+        "Try common passwords for username <code>admin</code> at <code>/lab1/login</code> (e.g. with a short list: 123456, password, admin, qwerty…).",
+        "<code>admin</code> / <code>admin</code> works.",
+        "Once signed in, your account page shows the flag."
+      ]
+    },
+    {
+      "code": "A08", "name": "Software & Data Integrity Failures (JWT forgery)",
+      "where": "/lab1/admin",
+      "hint": "Get an API token and decode it — it's a JWT. The server trusts the token's own 'alg'. Can you make yourself an admin?",
+      "steps": [
+        "Logged in, visit <code>/lab1/api/token</code> to get a JWT (also set as the <code>auth</code> cookie).",
+        "Decode it (e.g. on jwt.io). Forge an admin token one of two ways:",
+        "<b>(a) alg=none:</b> set the header to <code>{\"alg\":\"none\",\"typ\":\"JWT\"}</code> and payload to <code>{\"sub\":\"x\",\"role\":\"admin\"}</code>, then drop the signature (token ends with a dot).",
+        "<b>(b) weak secret:</b> re-sign with HS256 using the secret <code>s3cr3t</code> you recovered in A03/A05.",
+        "Set the forged value as the <code>auth</code> cookie and open <code>/lab1/admin</code> — the flag is shown. (Tools: jwt_tool, or flask/pyjwt.)"
+      ]
+    },
+    {
+      "code": "A09", "name": "Security Logging & Monitoring Failures",
+      "where": "/lab1/admin/audit", "depends": "A08",
+      "hint": "Once you're admin, read the audit log. After all the noise you just made, what's missing from it?",
+      "steps": [
+        "With admin access (A08), open the <b>Audit log</b> (<code>/lab1/admin/audit</code>).",
+        "Notice your brute force, token forgery and IDOR access were never recorded.",
+        "The system note about disabled security logging contains the flag."
+      ]
+    },
+    {
+      "code": "A10", "name": "Server-Side Request Forgery (SSRF)",
+      "where": "/lab1/account/profile",
+      "hint": "The 'import avatar from URL' feature makes the SERVER fetch any URL you give it. Is there something only the server can reach?",
+      "steps": [
+        "Go to <b>Edit profile</b> → <b>Import avatar from URL</b> (<code>/lab1/account/profile</code>).",
+        "Enter the server's own internal endpoint: <code>http://127.0.0.1:8001/internal/metrics</code>.",
+        "The fetched content is shown back to you and contains the flag."
+      ]
+    }
+  ]
+}

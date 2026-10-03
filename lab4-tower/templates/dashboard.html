@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Zone dashboard','Dasbor zona') }}: {{ u.zone }}</h1>
+<p class="muted">{{ tr('Signed in as','Masuk sebagai') }} <b>{{ u.user }}</b> · {{ u.role }}</p>
+
+{% if flag %}
+<div class="flag">{{ flag }}</div>
+{% endif %}
+
+<h3 style="margin-top:22px">{{ tr('Devices in your zone','Perangkat di zonamu') }}</h3>
+<table>
+  <tr><th>ID</th><th>{{ tr('Device','Perangkat') }}</th><th>{{ tr('Type','Tipe') }}</th><th>IP</th><th>{{ tr('Status','Status') }}</th><th></th></tr>
+  {% for d in devices %}
+  <tr>
+    <td>{{ d.id }}</td><td>{{ d.name }}</td><td>{{ d.kind }}</td><td class="muted">{{ d.ip }}</td>
+    <td>{{ d.status }}</td>
+    <td><a class="btn small ghost" href="{{ url_for('device', dev_id=d.id) }}">{{ tr('Open','Buka') }}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="muted" style="margin-top:14px;font-size:13px">{{ tr('Tip: each device has a numeric ID. The building has more zones than the one you manage.',
+                                                              'Tip: tiap perangkat punya ID angka. Gedung punya lebih banyak zona dari yang kamu kelola.') }}</p>
+{% endblock %}

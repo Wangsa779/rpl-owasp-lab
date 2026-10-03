@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Statement','Rekening koran') }} — {{ owner['name'] }}</h1>
+<p class="muted">{{ tr('Account','Rekening') }} {{ owner['account_no'] }} · {{ tr('Balance','Saldo') }} ${{ '%.2f'|format(owner['balance']) }}</p>
+<table>
+  <tr><th>{{ tr('Date','Tanggal') }}</th><th>{{ tr('Type','Tipe') }}</th><th>{{ tr('Counterparty','Pihak lain') }}</th><th>{{ tr('Memo','Memo') }}</th><th>{{ tr('Amount','Jumlah') }}</th></tr>
+  {% for t in txns %}
+  <tr><td>{{ t['ts'] }}</td><td>{{ t['type'] }}</td><td>{{ t['counterparty'] }}</td>
+      <td>{{ t['memo'] }}</td><td>${{ '%.2f'|format(t['amount']) }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

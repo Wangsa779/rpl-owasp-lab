@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Welcome to the Corptal intranet','Selamat datang di intranet Corptal') }}</h1>
+<p class="muted">{{ tr('Your one place for company news, the staff directory, payslips, and expenses.',
+                      'Satu tempat untuk berita perusahaan, direktori staf, slip gaji, dan klaim biaya.') }}</p>
+<div class="row">
+  <div class="card" style="flex:1"><h3>📁 {{ tr('Staff directory','Direktori staf') }}</h3><p class="muted">{{ tr('Find any colleague.','Cari rekan kerja mana pun.') }}</p></div>
+  <div class="card" style="flex:1"><h3>🧾 {{ tr('Payslips','Slip gaji') }}</h3><p class="muted">{{ tr('Download your monthly payslip.','Unduh slip gaji bulananmu.') }}</p></div>
+  <div class="card" style="flex:1"><h3>💸 {{ tr('Expenses','Klaim biaya') }}</h3><p class="muted">{{ tr('Submit and approve claims.','Ajukan dan setujui klaim.') }}</p></div>
+</div>
+<p style="margin-top:20px"><a class="btn" href="{{ url_for('login') }}">{{ tr('Employee sign-in','Masuk karyawan') }}</a></p>
+{% endblock %}

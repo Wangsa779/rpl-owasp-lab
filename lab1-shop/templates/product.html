@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row">
+  <div class="thumb" style="width:320px;height:240px;font-size:80px">🎧</div>
+  <div style="flex:1;min-width:280px">
+    <h1>{{ p['name'] }}</h1>
+    <p class="price">${{ '%.2f'|format(p['price']) }}</p>
+    <p class="muted">{{ p['description'] }}</p>
+    <p><span class="tag">{{ p['stock'] }} {{ tr('in stock','tersedia') }}</span></p>
+    <form action="{{ url_for('add_to_cart') }}" method="post" class="row">
+      <input type="hidden" name="pid" value="{{ p['id'] }}">
+      <input type="number" name="qty" value="1" style="width:90px">
+      <button class="btn">{{ tr('Add to cart','Tambah ke keranjang') }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

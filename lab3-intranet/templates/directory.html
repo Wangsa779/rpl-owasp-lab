@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Staff directory','Direktori staf') }}</h1>
+<form method="get" class="row">
+  <input name="q" type="text" placeholder="{{ tr('Search by name','Cari berdasarkan nama') }}" value="{{ q }}" style="max-width:320px">
+  <button class="btn">{{ tr('Search','Cari') }}</button>
+</form>
+{% if error %}<div class="alert bad">{{ tr('Database error:','Error database:') }} {{ error }}</div>{% endif %}
+{% if results %}
+<table>
+  <tr><th>{{ tr('Username','Username') }}</th><th>{{ tr('Name','Nama') }}</th><th>{{ tr('Title','Jabatan') }}</th></tr>
+  {% for r in results %}<tr><td>{{ r['username'] }}</td><td>{{ r['full_name'] }}</td><td>{{ r['title'] }}</td></tr>{% endfor %}
+</table>
+{% elif q and not error %}<p class="muted">{{ tr('No matches.','Tidak ada yang cocok.') }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>🗂️ {{ tr('Import org chart','Impor bagan organisasi') }}</h1>
+<p class="muted">{{ tr("Paste the org chart in",'Tempel bagan organisasi dalam format') }} <strong>JSON</strong>;
+{{ tr("we'll parse and preview it.",'kami akan mem-parsing dan menampilkannya.') }}</p>
+{% if error %}<div class="alert bad">{{ tr('Parse error:','Error parsing:') }} {{ error }}</div>{% endif %}
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>JSON</label>
+    <textarea name="data" placeholder='[{"name": "Team A", "lead": "msmith"}]'></textarea>
+    <br><br><button class="btn">{{ tr('Parse &amp; preview','Parse &amp; pratinjau')|safe }}</button>
+  </form>
+</div>
+{% if result %}<h3>{{ tr('Parsed','Hasil parse') }}</h3><pre>{{ result }}</pre>{% endif %}
+{% endblock %}

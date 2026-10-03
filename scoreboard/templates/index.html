@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Labs — {{ tr("Scoreboard","Papan Skor") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">🚩 {{ tr("OWASP Labs Scoreboard","Papan Skor OWASP Labs") }}</span>
+  <span style="margin-left:auto;display:flex;gap:12px;align-items:center">
+    <a class="muted" style="font-size:13px" href="{{ url_for('start', lang=lang) }}">❓ {{ tr("How to play","Cara main") }}</a>
+    <a class="muted" style="font-size:13px" href="{{ url_for('learn_index', lang=lang) }}">📚 {{ tr("Material","Materi") }}</a>
+    <span class="muted" style="font-size:13px">👤 {{ me }}</span>
+    <a class="muted" style="font-size:13px" href="{{ logout_url }}">{{ tr("Log out","Keluar") }}</a>
+    <span class="langtoggle">
+      <a href="{{ url_for('index', lang='en') }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+      <a href="{{ url_for('index', lang='id') }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+    </span>
+  </span>
+</header>
+
+<main class="container">
+
+  <div class="scorecard">
+    <div>
+      <div class="muted">{{ me }} — {{ tr("score","skor") }}</div>
+      <div class="bigscore">{{ score }} <span class="muted" style="font-size:20px">/ {{ total }}</span></div>
+    </div>
+    <div class="bar"><div class="fill" style="width: {{ (score / total * 100)|round(0, 'floor') }}%"></div></div>
+  </div>
+
+  {% if result %}
+  <div class="alert {{ 'ok' if result.ok else 'bad' }}">{{ result.msg }}</div>
+  {% endif %}
+
+  <a class="startbanner" href="{{ url_for('start', lang=lang) }}">
+    <span class="sbico">🕶️</span>
+    <span class="sbtxt">
+      <b>{{ tr("New here? Not sure what to do?","Baru di sini? Bingung harus mulai dari mana?") }}</b>
+      <span class="muted">{{ tr("Let NOVA walk you through how these labs work — 60 seconds.","Biar NOVA pandu cara kerja lab ini — 60 detik.") }}</span>
+    </span>
+    <span class="sbgo">{{ tr("Start guide ▸","Mulai panduan ▸") }}</span>
+  </a>
+
+  <div class="panel">
+    <form method="post" action="{{ url_for('submit', lang=lang) }}" class="submitform">
+      <div style="flex:1">
+        <label>{{ tr("Submit a flag","Kirim flag") }}</label>
+        <input name="flag" type="text" placeholder="FLAG{...}" autofocus autocomplete="off">
+      </div>
+      <button class="btn">{{ tr("Submit","Kirim") }}</button>
+    </form>
+  </div>
+
+  <div class="cols">
+    <div class="colmain">
+      <h2>🏆 {{ tr("Leaderboard","Papan peringkat") }}</h2>
+      <table class="lb">
+        <tr><th>#</th><th>{{ tr("Player","Pemain") }}</th><th>{{ tr("Flags","Flag") }}</th></tr>
+        {% for r in board_users %}
+        <tr class="{{ 'mer' if r['username'] == me else '' }}">
+          <td class="rank">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}</td>
+          <td>{{ r['username'] }}{% if r['username'] == me %} <span class="youtag">{{ tr("you","kamu") }}</span>{% endif %}</td>
+          <td><b>{{ r['solved'] }}</b><span class="muted">/{{ total }}</span></td>
+        </tr>
+        {% endfor %}
+        {% if not board_users %}
+        <tr><td colspan="3" class="muted">{{ tr("No flags captured yet — be the first!","Belum ada flag yang didapat — jadilah yang pertama!") }}</td></tr>
+        {% endif %}
+      </table>
+    </div>
+
+    <div class="colside">
+      <h2>{{ tr("Your progress","Progres kamu") }}</h2>
+      {% for lab in board %}
+      <div class="labcol">
+        <div class="labhead">
+          <span style="font-size:20px">{{ lab.meta.emoji }}</span>
+          <div><div class="labname">{{ lab.lab }}{% if lab.story %} <span class="tag">{{ tr("story","cerita") }}</span>{% endif %}</div>
+            <div class="muted" style="font-size:11px">{{ lab.meta.theme }}</div></div>
+          <span class="labscore">{{ lab.solved }}/{{ lab.total }}</span>
+        </div>
+        <div class="lablinks">
+          <a class="btn small" href="{{ lab.meta.url }}" target="_blank" rel="noopener">▸ {{ tr("Open","Buka") }}</a>
+          <a class="btn small ghost" href="{{ url_for('guide', key=lab.meta.key, lang=lang) }}">💡 {{ tr("Hints","Petunjuk") }}</a>
+        </div>
+        {% for r in lab.rows %}
+        <div class="cell {{ 'done' if r.done else '' }}">
+          <span class="code">{{ r.code }}</span><span class="cname">{{ r.name }}</span>
+          <span class="chk">{{ '✓' if r.done else '·' }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>{{ tr("Scores are shared and tied to your account. Flags are checked by hash.",
+              "Skor bersifat bersama dan terkait akunmu. Flag dicek lewat hash.") }}</span>
+</footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

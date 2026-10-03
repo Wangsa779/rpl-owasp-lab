@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Banking that just works.','Perbankan yang simpel.') }}</h1>
+<p class="muted">{{ tr('Check balances, move money, and import statements from your other banks — all in one place.',
+                      'Cek saldo, kirim uang, dan impor rekening koran dari bank lain — semua di satu tempat.') }}</p>
+<div class="row">
+  <div class="card" style="flex:1"><h3>💳 {{ tr('Everyday checking','Rekening harian') }}</h3><p class="muted">{{ tr('No fees, no minimums.','Tanpa biaya, tanpa saldo minimum.') }}</p></div>
+  <div class="card" style="flex:1"><h3>📈 {{ tr('High-yield savings','Tabungan bunga tinggi') }}</h3><p class="muted">4.5% APY.</p></div>
+  <div class="card" style="flex:1"><h3>🔒 {{ tr('Secure','Aman') }}</h3><p class="muted">{{ tr('Bank-grade protection.*','Proteksi setara bank.*') }}</p></div>
+</div>
+<p style="margin-top:20px"><a class="btn" href="{{ url_for('login') }}">{{ tr('Sign in to online banking','Masuk ke internet banking') }}</a></p>
+<p class="muted" style="margin-top:30px;font-size:12px">* {{ tr('terms and conditions (and security) may vary.','syarat dan ketentuan (dan keamanan) dapat berbeda.') }}</p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Network diagnostics','Diagnostik jaringan') }}</h1>
+<p class="muted">{{ tr("IT self-service: check whether a host is reachable from our network.",
+                      'Layanan mandiri TI: cek apakah sebuah host bisa dijangkau dari jaringan kami.') }}</p>
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>{{ tr('Host or IP','Host atau IP') }}</label>
+    <input name="host" type="text" placeholder="127.0.0.1">
+    <br><br><button class="btn">{{ tr('Ping','Ping') }}</button>
+  </form>
+</div>
+{% if output %}<h3>{{ tr('Output','Keluaran') }}</h3><pre>{{ output }}</pre>{% endif %}
+{% endblock %}

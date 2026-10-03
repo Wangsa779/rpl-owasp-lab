@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>📦 {{ tr('Bulk product import','Impor produk massal') }}</h1>
+<p class="muted">{{ tr('Paste a product catalog in','Tempel katalog produk dalam format') }} <strong>YAML</strong>.
+{{ tr('The importer will parse it and show you the result before committing.',
+      'Importer akan mem-parsing dan menampilkan hasilnya sebelum disimpan.') }}</p>
+{% if error %}<div class="alert bad">{{ tr('Parse error:','Error parsing:') }} {{ error }}</div>{% endif %}
+<div class="panel wide" style="margin:0">
+  <form method="post">
+    <label>{{ tr('YAML catalog','Katalog YAML') }}</label>
+    <textarea name="data" placeholder="- name: Widget&#10;  price: 9.99&#10;  stock: 10"></textarea>
+    <br><br><button class="btn">{{ tr('Parse &amp; preview','Parse &amp; pratinjau')|safe }}</button>
+  </form>
+</div>
+{% if result %}<h3>{{ tr('Parsed result','Hasil parse') }}</h3><pre>{{ result }}</pre>{% endif %}
+{% endblock %}

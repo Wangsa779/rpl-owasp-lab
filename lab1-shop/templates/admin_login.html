@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>🔒 {{ tr('Admin console','Konsol admin') }}</h1>
+  <p class="muted">{{ tr('This area requires a valid admin API token in the','Area ini butuh token API admin yang valid di') }}
+  <code>auth</code> {{ tr('cookie (or','cookie (atau header') }} <code>Authorization: Bearer</code>).</p>
+  <p class="muted">{{ tr('Customers can mint a token at','Pelanggan bisa membuat token di') }} <code>/api/token</code>,
+  {{ tr('but it will carry','tapi token itu membawa') }} <code>role: customer</code>.
+  {{ tr('Only administrators may proceed.','Hanya administrator yang boleh lanjut.') }}</p>
+</div>
+{% endblock %}

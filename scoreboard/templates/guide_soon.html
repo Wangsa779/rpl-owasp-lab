@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr("Walkthrough coming soon","Panduan segera hadir") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="{{ url_for('index', lang=lang) }}">🚩 OWASP Labs</a></header>
+<main class="container">
+  <a class="backlink" href="{{ url_for('index', lang=lang) }}">← {{ tr("Back to scoreboard","Kembali ke papan skor") }}</a>
+  <div class="panel">
+    <h1>{{ tr("Walkthrough coming soon","Panduan segera hadir") }}</h1>
+    <p class="muted">{{ tr("The hints & walkthrough for this lab","Petunjuk & panduan untuk lab ini") }} ({{ key }})
+    {{ tr("isn't published yet. Start with","belum tersedia. Mulai dari") }}
+    <a href="{{ url_for('guide', key='lab1', lang=lang) }}">Lab 1 (NovaShop)</a>.</p>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

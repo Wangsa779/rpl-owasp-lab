@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Welcome back','Selamat datang kembali') }}</h1>
+{% if error %}<div class="alert bad">{{ tr('Could not read device cookie:','Gagal membaca cookie perangkat:') }} {{ error }}</div>{% endif %}
+{% if greeting %}<div class="panel" style="margin:0"><p>{{ tr('Recognised device:','Perangkat dikenali:') }}</p><pre>{{ greeting }}</pre></div>{% endif %}
+{% endblock %}

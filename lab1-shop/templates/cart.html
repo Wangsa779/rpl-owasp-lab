@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Your cart','Keranjangmu') }}</h1>
+{% if items %}
+<table>
+  <tr><th>{{ tr('Product','Produk') }}</th><th>{{ tr('Unit','Satuan') }}</th><th>{{ tr('Qty','Jml') }}</th><th>{{ tr('Line total','Subtotal baris') }}</th></tr>
+  {% for it in items %}
+  <tr><td>{{ it['p']['name'] }}</td><td>${{ '%.2f'|format(it['p']['price']) }}</td>
+      <td>{{ it['qty'] }}</td><td>${{ '%.2f'|format(it['line']) }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="3">{{ tr('Subtotal','Subtotal') }}</th><th>${{ '%.2f'|format(subtotal) }}</th></tr>
+</table>
+<p style="margin-top:16px"><a class="btn" href="{{ url_for('checkout') }}">{{ tr('Proceed to checkout','Lanjut ke pembayaran') }}</a></p>
+{% else %}
+<p class="muted">{{ tr('Your cart is empty.','Keranjangmu kosong.') }} <a href="{{ url_for('home') }}">{{ tr('Browse products →','Lihat produk →') }}</a></p>
+{% endif %}
+{% endblock %}

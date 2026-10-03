@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Find a payee','Cari penerima') }}</h1>
+<form method="get" action="{{ url_for('search') }}" class="row">
+  <input name="q" type="text" placeholder="{{ tr('Search by name','Cari berdasarkan nama') }}" value="{{ q }}" style="max-width:320px">
+  <button class="btn">{{ tr('Search','Cari') }}</button>
+</form>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if q %}
+<!-- VULNERABLE: the search term is rendered without escaping (reflected XSS) -->
+<p class="muted">{{ tr('Showing results for','Menampilkan hasil untuk') }}: <b>{{ q|safe }}</b></p>
+{% endif %}
+{% if results %}
+<table>
+  <tr><th>{{ tr('Account','Rekening') }}</th><th>{{ tr('Name','Nama') }}</th><th>{{ tr('Balance','Saldo') }}</th></tr>
+  {% for r in results %}<tr><td>{{ r['account_no'] }}</td><td>{{ r['name'] }}</td><td>{{ r['balance'] }}</td></tr>{% endfor %}
+</table>
+{% elif q %}<p class="muted">{{ tr('No payees found.','Penerima tidak ditemukan.') }}</p>{% endif %}
+{% endblock %}

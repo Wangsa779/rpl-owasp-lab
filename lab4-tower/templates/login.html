@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>{{ tr('Operator sign-in','Masuk operator') }}</h1>
+  {% if msg %}<div class="alert bad">{{ msg }}</div>{% endif %}
+  <form method="post">
+    <label>{{ tr('Operator ID','ID Operator') }}</label><input name="username" type="text" placeholder="tech">
+    <label>{{ tr('Password','Password') }}</label><input name="password" type="password">
+    <br><button class="btn">{{ tr('Sign in','Masuk') }}</button>
+  </form>
+  <p class="muted" style="margin-top:14px;font-size:13px">{{ tr('Lost your credentials? Contact the building integrator who commissioned the system.',
+                                                                  'Lupa kredensial? Hubungi integrator gedung yang memasang sistem.') }}</p>
+</div>
+{% endblock %}

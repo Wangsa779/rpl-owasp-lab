@@ -1,0 +1,12 @@
+[Unit]
+Description=OWASP lab container egress containment (DOCKER-USER firewall rules)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /home/deploy/owasp-labs/deploy/firewall-egress.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

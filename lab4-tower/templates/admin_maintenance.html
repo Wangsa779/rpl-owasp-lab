@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a class="muted" href="{{ url_for('admin') }}">&larr; {{ tr('Back to control panel','Kembali ke panel kontrol') }}</a></p>
+<div class="panel wide" style="max-width:none">
+  <h1>🛠️ {{ tr('Device maintenance','Pemeliharaan perangkat') }}</h1>
+  <p class="muted">{{ tr('Enter a device IP/host to ping it on the building network.',
+                         'Masukkan IP/host perangkat untuk ping di jaringan gedung.') }}</p>
+  <form method="post">
+    <label>{{ tr('Device host','Host perangkat') }}</label>
+    <input name="host" type="text" placeholder="10.20.9.99">
+    <br><button class="btn">{{ tr('Run','Jalankan') }}</button>
+  </form>
+  {% if output is not none %}
+    <h4 style="margin-top:14px">{{ tr('Output','Keluaran') }}</h4>
+    <pre>{{ output }}</pre>
+  {% endif %}
+</div>
+{% endblock %}

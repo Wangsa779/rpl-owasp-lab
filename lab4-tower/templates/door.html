@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a class="muted" href="{{ url_for('admin') }}">&larr; {{ tr('Back to control panel','Kembali ke panel kontrol') }}</a></p>
+<div class="panel">
+  <h1>🚪 {{ tr('Server-room door','Pintu ruang server') }}</h1>
+  <p class="muted">{{ tr('Restricted zone. Enter the master PIN to release the maglock.',
+                         'Zona terbatas. Masukkan PIN master untuk melepas maglock.') }}</p>
+  {% if msg %}<div class="alert {{ 'ok' if ok else 'bad' }}">{{ msg }}</div>{% endif %}
+  {% if flag %}<div class="flag">{{ flag }}</div>{% endif %}
+  <form method="post">
+    <label>{{ tr('Master PIN','PIN master') }}</label>
+    <input name="pin" type="text" inputmode="numeric" placeholder="••••••">
+    <br><button class="btn">{{ tr('Unlock','Buka kunci') }}</button>
+  </form>
+</div>
+{% endblock %}

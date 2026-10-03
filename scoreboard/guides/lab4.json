@@ -1,0 +1,79 @@
+{
+  "lab": "LuminaBMS",
+  "intro": "Lumina BMS — the smart-building management system for Vertex Tower. This lab is a STORY: one linear attack chain of 7 steps. Each step hands you the loot you need for the next. Start with nothing but the URL.",
+  "order": "Strictly linear: S1 → S2 → S3 → S4 → S5 → S6 → S7. You cannot skip — each flag's loot unlocks the next door.",
+  "vulns": [
+    {
+      "code": "S1", "name": "Recon — exposed installer backup",
+      "where": "/lab4/backup/install.log",
+      "hint": "Start like a real attacker: look at robots.txt and what the installer left behind. A commissioning log was deployed into the web root.",
+      "steps": [
+        "Open <code>/lab4/robots.txt</code> — it points at <code>/backup/</code>.",
+        "Fetch <code>/lab4/backup/install.log</code>.",
+        "It leaks the vendor DEFAULT operator login (<code>tech / lumina123</code>) and the S1 flag. Keep those credentials — you need them next."
+      ]
+    },
+    {
+      "code": "S2", "name": "Default credentials login",
+      "where": "/lab4/login",
+      "hint": "The installer never rotated the default password. Just log in with what the backup leaked.",
+      "steps": [
+        "Go to <code>/lab4/login</code> and sign in as <code>tech</code> / <code>lumina123</code>.",
+        "You land on the technician dashboard for the <b>lobby</b> zone — the S2 flag is shown there.",
+        "Note the device list: each device has a numeric ID, and the building has zones beyond yours."
+      ]
+    },
+    {
+      "code": "S3", "name": "IDOR — read a device outside your zone",
+      "where": "/lab4/device/2010",
+      "hint": "Your dashboard only lists lobby devices, but the device pages don't check your zone. Try IDs from other zones.",
+      "steps": [
+        "Your lobby devices are 2001–2003. Try walking the IDs upward: open <code>/lab4/device/2010</code> (the Executive Floor Camera).",
+        "Its configuration note leaks two things you need: <code>controller_url=...</code> and <code>maintenance_key=LUMINA-MNT-7F3A2C</code> — plus the S3 flag.",
+        "Copy the controller URL and the maintenance key."
+      ]
+    },
+    {
+      "code": "S4", "name": "SSRF — reach the internal controller",
+      "where": "/lab4/device/2010  (Connectivity test)",
+      "hint": "Each device page has a 'connectivity test' that fetches a URL on the server side. Point it at the internal controller URL you just leaked — it's not reachable from your browser, but the server can reach it.",
+      "steps": [
+        "On any device page, find the <b>Connectivity test</b> box.",
+        "Put in the leaked controller URL with the key attached: <code>http://127.0.0.1:8005/internal/controller?key=LUMINA-MNT-7F3A2C</code>",
+        "The server fetches it for you (SSRF). The response leaks <code>jwt_secret=lumina-controller-hs256-key-2026</code> and the S4 flag.",
+        "Trying to open that URL directly in your browser returns 403 — only a server-side fetch works. That's the whole point of SSRF."
+      ]
+    },
+    {
+      "code": "S5", "name": "Token forgery — mint an admin JWT",
+      "where": "/lab4/admin",
+      "hint": "Your login cookie is a JWT signed with that leaked secret. Forge a new one with role=admin and set it as your cookie.",
+      "steps": [
+        "Your session cookie <code>bms_token</code> is a JWT carrying <code>{user, zone, role}</code>. Normal logins get role=technician.",
+        "Forge an admin token with the leaked secret. In Python: <code>import jwt; jwt.encode({'user':'tech','zone':'all','role':'admin'}, 'lumina-controller-hs256-key-2026', algorithm='HS256')</code> (or use jwt.io with HS256 + that secret).",
+        "Set the result as your <code>bms_token</code> cookie (dev-tools → Application → Cookies), then open <code>/lab4/admin</code>.",
+        "The building control panel loads — the S5 flag confirms the privilege escalation."
+      ]
+    },
+    {
+      "code": "S6", "name": "OS command injection — read the door PIN file",
+      "where": "/lab4/admin/maintenance",
+      "hint": "The admin 'device maintenance' tool pings a host by gluing your input into a shell command. Append your own command to read the controller's secret file.",
+      "steps": [
+        "Open <b>Device maintenance</b> from the control panel and ping <code>10.20.9.99</code> once to see it work.",
+        "Now chain a command. On the Linux server the separator is <code>;</code>: <code>10.20.9.99; cat secret_doorpin.txt</code>",
+        "The file contents appear below: the S6 flag <b>and</b> <code>MASTER_DOOR_PIN=...</code>. Write that PIN down — it opens the final door."
+      ]
+    },
+    {
+      "code": "S7", "name": "Open the server-room door",
+      "where": "/lab4/door",
+      "hint": "Use the master PIN you just recovered to release the maglock on the restricted server room.",
+      "steps": [
+        "Open <code>/lab4/door</code> (server-room door, admin only).",
+        "Enter the <code>MASTER_DOOR_PIN</code> you read in S6.",
+        "The maglock releases — the S7 flag is the crown jewel. You went from a public URL to physical access to the server room."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Payslip','Slip gaji') }} #{{ slip['id'] }}</h1>
+<div class="panel" style="margin:0">
+  <table>
+    <tr><th>{{ tr('Period','Periode') }}</th><td>{{ slip['period'] }}</td></tr>
+    <tr><th>{{ tr('Gross','Bruto') }}</th><td>${{ '{:,}'.format(slip['gross']) }}</td></tr>
+    <tr><th>{{ tr('Net','Neto') }}</th><td>${{ '{:,}'.format(slip['net']) }}</td></tr>
+    <tr><th>{{ tr('Memo','Memo') }}</th><td>{{ slip['memo'] }}</td></tr>
+  </table>
+</div>
+{% endblock %}

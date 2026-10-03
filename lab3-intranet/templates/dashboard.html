@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Hi','Hai') }}, {{ u['full_name'] }}</h1>
+<p class="muted">{{ u['title'] }} · {{ u['role'] }}</p>
+<div class="row">
+  <div class="card" style="flex:1"><h3>🧾 {{ tr('My payslip','Slip gaji saya') }}</h3>
+    <p class="muted">{{ tr('View your latest payslip.','Lihat slip gaji terbarumu.') }}</p>
+    <a class="btn ghost" href="{{ url_for('payslip', slip_id=500 + u['id']) }}">{{ tr('Open','Buka') }}</a></div>
+  <div class="card" style="flex:1"><h3>📁 {{ tr('Directory','Direktori') }}</h3>
+    <p class="muted">{{ tr('Search colleagues.','Cari rekan kerja.') }}</p>
+    <a class="btn ghost" href="{{ url_for('directory') }}">{{ tr('Search','Cari') }}</a></div>
+  <div class="card" style="flex:1"><h3>🖼️ {{ tr('Profile photo','Foto profil') }}</h3>
+    <p class="muted">{{ tr('Import from a URL.','Impor dari URL.') }}</p>
+    <a class="btn ghost" href="{{ url_for('import_photo') }}">{{ tr('Import','Impor') }}</a></div>
+  <div class="card" style="flex:1"><h3>🛠️ {{ tr('Diagnostics','Diagnostik') }}</h3>
+    <p class="muted">{{ tr('Ping a host to check connectivity.','Ping host untuk cek koneksi.') }}</p>
+    <a class="btn ghost" href="{{ url_for('diagnostics') }}">{{ tr('Open','Buka') }}</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel">
+  <h1>{{ tr('Online banking sign-in','Masuk internet banking') }}</h1>
+  {% if msg %}<div class="alert bad">{{ msg }}</div>{% endif %}
+  <form method="post">
+    <label>{{ tr('Account number','Nomor rekening') }}</label><input name="account_no" type="text" placeholder="10000001">
+    <label>{{ tr('4-digit PIN','PIN 4 digit') }}</label><input name="pin" type="password" maxlength="4" placeholder="••••">
+    <br><br><button class="btn">{{ tr('Sign in','Masuk') }}</button>
+  </form>
+</div>
+{% endblock %}

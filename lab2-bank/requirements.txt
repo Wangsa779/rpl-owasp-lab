@@ -1,0 +1,5 @@
+Flask==3.0.3
+requests==2.31.0
+# A06 — outdated lxml. Combined with an unsafe parser config (resolve_entities,
+# load_dtd) this enables XXE. pip-audit flags this version.
+lxml==4.9.2

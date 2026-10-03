@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>📊 {{ tr('All accounts report','Laporan semua rekening') }}</h1>
+<p class="muted">{{ tr('Administrator overview of every customer account.','Ringkasan administrator atas seluruh rekening nasabah.') }}</p>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+<table>
+  <tr><th>{{ tr('Account','Rekening') }}</th><th>{{ tr('Name','Nama') }}</th><th>{{ tr('Role','Peran') }}</th><th>{{ tr('Balance','Saldo') }}</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r['account_no'] }}</td><td>{{ r['name'] }}</td><td>{{ r['role'] }}</td><td>${{ '%.2f'|format(r['balance']) }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

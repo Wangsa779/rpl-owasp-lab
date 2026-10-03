@@ -1,0 +1,187 @@
+{
+ "97bcc2548fa8b45a2c1f11994b7b3f0fbceca267569c02d5b436c2622b0ce6c1": {
+  "lab": "NovaShop",
+  "code": "A01",
+  "name": "Broken Access Control"
+ },
+ "2ae039c451994debc75d924effed52ccf53058dfe963a09002fc8dcacad1b085": {
+  "lab": "NovaShop",
+  "code": "A02",
+  "name": "Cryptographic Failures"
+ },
+ "8e4720b864c558429c55a1813ad2e9af7d5846f0cb460f9ab6bd4d0b0417f7de": {
+  "lab": "NovaShop",
+  "code": "A03",
+  "name": "Injection"
+ },
+ "a1ac82ea6110cc4b592d90f8a805dd33829b2121342d03420eb29ea9c91904f7": {
+  "lab": "NovaShop",
+  "code": "A04",
+  "name": "Insecure Design"
+ },
+ "e838e0905b56bdf10475fc749fb52d69f2f88118645b43ae1fdea3fa9e842e3b": {
+  "lab": "NovaShop",
+  "code": "A05",
+  "name": "Security Misconfiguration"
+ },
+ "8232d3224540454b061d6c5f7019e7e897ce5a72b6012d181927b0966abf7324": {
+  "lab": "NovaShop",
+  "code": "A06",
+  "name": "Vulnerable & Outdated Components"
+ },
+ "17cd8e50a1913c2f84ff95b330a0b69c2c982512de206c868d0370dbfe48f3e2": {
+  "lab": "NovaShop",
+  "code": "A07",
+  "name": "Identification & Auth Failures"
+ },
+ "127bddd299784bb7e5209e033e3d77b776effbdacfeb75cdef89eca867fbcb5f": {
+  "lab": "NovaShop",
+  "code": "A08",
+  "name": "Software & Data Integrity Failures"
+ },
+ "7a236bfe18ce535707ab48f5b16c8884b6c30f3fcc230f6e4739db3820ad9271": {
+  "lab": "NovaShop",
+  "code": "A09",
+  "name": "Logging & Monitoring Failures"
+ },
+ "3e542ee38143c140c8eb937ff3ad53bc1a9454f0eaa2138fd20ba018360f3ac8": {
+  "lab": "NovaShop",
+  "code": "A10",
+  "name": "Server-Side Request Forgery"
+ },
+ "5e7b11bc32178009b8289d5df7da3acd936db3d993bc6ff92abbd051a2f4296b": {
+  "lab": "MeridianBank",
+  "code": "A01",
+  "name": "Broken Access Control"
+ },
+ "68f2fcee1686fe686962f5700f83f4d1d76725e4292eb5603a13a7e7df794c81": {
+  "lab": "MeridianBank",
+  "code": "A02",
+  "name": "Cryptographic Failures"
+ },
+ "41a36eb1ef909883ec779028c8f9e9c86b7a72e162366618b6463ca52277b12d": {
+  "lab": "MeridianBank",
+  "code": "A03",
+  "name": "Injection"
+ },
+ "028e9d7a868b879de154e861efa4252d1ea1f837216ade40a48870035c4e2375": {
+  "lab": "MeridianBank",
+  "code": "A04",
+  "name": "Insecure Design"
+ },
+ "31dfc0fc4dbbcb85288e898bce57127ce0f94b8b98f33148858a1cd0cfbe2de5": {
+  "lab": "MeridianBank",
+  "code": "A05",
+  "name": "Security Misconfiguration"
+ },
+ "a78cba4305f957e2deaf81e11d61fb02f2892e4c3ab73aa512e7b104a3b2af75": {
+  "lab": "MeridianBank",
+  "code": "A06",
+  "name": "Vulnerable & Outdated Components"
+ },
+ "eaa7b4c51c94c53280904a8dcc1713faff492f7b49d8c2b5621f6485363d6f3c": {
+  "lab": "MeridianBank",
+  "code": "A07",
+  "name": "Identification & Auth Failures"
+ },
+ "50331547fdeb35cc61baa38ecad0b18db17e9afa22aec7bbd0bcccdc23ca5584": {
+  "lab": "MeridianBank",
+  "code": "A08",
+  "name": "Software & Data Integrity Failures"
+ },
+ "b18bd67ab0c9e8189871d24137e29f3591d25e98d4f8d3ce84497ad94eaf0785": {
+  "lab": "MeridianBank",
+  "code": "A09",
+  "name": "Logging & Monitoring Failures"
+ },
+ "ba26c43a01515577e600606ec068f9169071ac0be9d8ab9ccbb9aede6e88a920": {
+  "lab": "MeridianBank",
+  "code": "A10",
+  "name": "Server-Side Request Forgery"
+ },
+ "350d21c46417dedcb316ceac2af0977e1c1b4c25625e00297c528f0443ab8e36": {
+  "lab": "Corptal",
+  "code": "A01",
+  "name": "Broken Access Control"
+ },
+ "cbbc03464c62307e40f7ab4aa73b3694cfa9518ccd25332050374b2af6cd2b2e": {
+  "lab": "Corptal",
+  "code": "A02",
+  "name": "Cryptographic Failures"
+ },
+ "aa1d0586e6fc93074942f94bc4a4949deefb13b42e4741f50f5ed7295dfd8f37": {
+  "lab": "Corptal",
+  "code": "A03",
+  "name": "Injection"
+ },
+ "b7e1b35f315e633ff9d84dd5a16f9e9574c0fd8bd7cac111fec6d3e75cc630d5": {
+  "lab": "Corptal",
+  "code": "A04",
+  "name": "Insecure Design"
+ },
+ "3e892a157755074e539f93e1c0190accc571c473a93fbdafba2065ebdf1d90b3": {
+  "lab": "Corptal",
+  "code": "A05",
+  "name": "Security Misconfiguration"
+ },
+ "335f68931915f1316f3e49ce93ed1e77339d1919f4ad801111a58afcd8b79b71": {
+  "lab": "Corptal",
+  "code": "A06",
+  "name": "Vulnerable & Outdated Components"
+ },
+ "8f80ad5ef34e6a27eaa9997bc6c1803a9d5bc82e1c5a44c5fadcacd83d483e9c": {
+  "lab": "Corptal",
+  "code": "A07",
+  "name": "Identification & Auth Failures"
+ },
+ "f2cb75df14db00cd0339669140e0e679bb05b3ec412d133e6df198739e64f231": {
+  "lab": "Corptal",
+  "code": "A08",
+  "name": "Software & Data Integrity Failures"
+ },
+ "148a1025cc0ce11cb7476638a978db85ef8564b8207fbab59238374c3c632141": {
+  "lab": "Corptal",
+  "code": "A09",
+  "name": "Logging & Monitoring Failures"
+ },
+ "23a801e7a282374e4ee7b185226aa1dc2472c548582d31ea25869d3145a10474": {
+  "lab": "Corptal",
+  "code": "A10",
+  "name": "Server-Side Request Forgery"
+ },
+ "2e292dd9c58cf8098a24e60e1481dc9df3b1dfba32a8f88ae139f9acbfba46c8": {
+  "lab": "LuminaBMS",
+  "code": "S1",
+  "name": "Recon: Exposed Installer Backup"
+ },
+ "c0c20e018b7a529bdfb87682c9e2345f19dcd186b106182cebd3cb8c325f5bbb": {
+  "lab": "LuminaBMS",
+  "code": "S2",
+  "name": "Default Technician Credentials"
+ },
+ "34cda89d3183a071af7f5444be5a05cb55c2c855e2d9571fb790c5e4243a1cc3": {
+  "lab": "LuminaBMS",
+  "code": "S3",
+  "name": "IDOR: Out-of-Zone Device"
+ },
+ "4cf4a9e65160466f1645307e1077f0978220e4ba3abb58aa64bfa074a75ebdfa": {
+  "lab": "LuminaBMS",
+  "code": "S4",
+  "name": "SSRF: Internal Controller"
+ },
+ "463421e5d2d943310516d377642c373ae03c72e506c7d33fdb46338444aa5fab": {
+  "lab": "LuminaBMS",
+  "code": "S5",
+  "name": "JWT Forgery: Admin Token"
+ },
+ "dba636a7e67bfa8bc6d39da36fa2974365b38d3a773198f76a6ec44f9cada746": {
+  "lab": "LuminaBMS",
+  "code": "S6",
+  "name": "OS Command Injection"
+ },
+ "e79120535c6791fd369665533af527b3a656387c44d439e5dac82173a5fd5791": {
+  "lab": "LuminaBMS",
+  "code": "S7",
+  "name": "Open the Server-Room Door"
+ }
+}

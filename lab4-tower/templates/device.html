@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a class="muted" href="{{ url_for('dashboard') }}">&larr; {{ tr('Back to dashboard','Kembali ke dasbor') }}</a></p>
+<h1>{{ d.name }} <span class="tag">#{{ d.id }}</span></h1>
+<p class="muted">{{ tr('Zone','Zona') }}: <b>{{ d.zone }}</b> · {{ d.kind }} · {{ d.ip }} · {{ d.status }}</p>
+
+<div class="card" style="margin-top:14px">
+  <h3>📋 {{ tr('Device configuration note','Catatan konfigurasi perangkat') }}</h3>
+  <pre>{{ d.note }}</pre>
+</div>
+
+<div class="panel wide" style="margin-top:18px;max-width:none">
+  <h3>🔌 {{ tr('Connectivity test','Tes konektivitas') }}</h3>
+  <p class="muted">{{ tr('Fetch a device status/health URL to check if it responds from the controller.',
+                         'Ambil URL status/health perangkat untuk cek apakah merespons dari controller.') }}</p>
+  <form method="post" action="{{ url_for('device_test', dev_id=d.id) }}">
+    <label>{{ tr('Status URL','URL status') }}</label>
+    <input name="url" type="text" placeholder="http://{{ d.ip }}/health">
+    <br><button class="btn">{{ tr('Test','Tes') }}</button>
+  </form>
+  {% if error %}<div class="alert bad" style="margin-top:12px">{{ error }}</div>{% endif %}
+  {% if result %}
+    <h4 style="margin-top:14px">{{ tr('Response','Respons') }}</h4>
+    <pre>{{ result }}</pre>
+  {% endif %}
+</div>
+{% endblock %}

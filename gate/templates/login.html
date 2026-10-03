@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr('Sign in — OWASP Labs','Masuk — OWASP Labs') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="authpage">
+  <span class="langtoggle authlang">
+    <a href="?lang=en&next={{ nxt|urlencode }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="?lang=id&next={{ nxt|urlencode }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+
+  <div class="authcard">
+    <div class="authbrand">🚩</div>
+    <h1>OWASP Labs</h1>
+    <p class="muted authsub">{{ tr('Sign in to start the challenges.','Masuk untuk memulai tantangan.') }}</p>
+
+    {% if error %}<div class="alert bad">{{ tr('Wrong username or password.','Username atau password salah.') }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('login') }}" class="authform">
+      <input type="hidden" name="next" value="{{ nxt }}">
+      <label>{{ tr('Username','Username') }}</label>
+      <input name="username" type="text" autofocus autocomplete="username" placeholder="{{ tr('your username','username kamu') }}">
+      <label>{{ tr('Password','Password') }}</label>
+      <input name="password" type="password" autocomplete="current-password" placeholder="••••••••">
+      <button class="btn" type="submit">{{ tr('Sign in','Masuk') }} →</button>
+    </form>
+
+    <p class="muted authfoot">{{ tr('Authorized training use only.','Hanya untuk latihan yang sah.') }}</p>
+  </div>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

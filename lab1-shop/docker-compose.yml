@@ -1,0 +1,35 @@
+# Hardened deployment for an untrusted, intentionally-vulnerable app.
+# Assumption: the container WILL be compromised (A06 = RCE). Everything below
+# exists so that a shell inside the container cannot harm the host VPS.
+#
+# Egress containment (blocking the container from reaching the host / gym app /
+# LAN / cloud metadata) is enforced at the HOST firewall via a DOCKER-USER
+# iptables rule — see deploy/firewall-egress.sh — because a Docker `internal`
+# network would also break the loopback port publishing nginx needs.
+services:
+  novashop:
+    build: .
+    image: owasp-lab-novashop
+    # Publish only on loopback; nginx on the host reverse-proxies to it.
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      - LAB_RESET_KEY=reset-novashop
+      - LAB_DATA_DIR=/data
+    # ── containment ──────────────────────────────────────────────────────────
+    user: "10001:10001"            # non-root
+    read_only: true                # immutable root filesystem
+    cap_drop: ["ALL"]              # no Linux capabilities
+    security_opt:
+      - "no-new-privileges:true"   # block setuid escalation
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:                       # writable, throwaway data dir (wiped on restart)
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          mode: 01777
+    mem_limit: 256m                # can't exhaust the 2.2 GB host
+    pids_limit: 128                # fork-bomb guard
+    cpus: 0.5                      # can't starve the gym app's vCPU
+    restart: unless-stopped

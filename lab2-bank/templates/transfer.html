@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ tr('Transfer money','Transfer uang') }}</h1>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+<div class="panel" style="margin:0">
+  <p class="muted">{{ tr('Available balance','Saldo tersedia') }}: ${{ '%.2f'|format(u['balance']) }}</p>
+  <form method="post">
+    <label>{{ tr('To account number','Ke nomor rekening') }}</label><input name="to_account" type="text" placeholder="10000002">
+    <label>{{ tr('Amount (USD)','Jumlah (USD)') }}</label><input name="amount" type="text" placeholder="100.00">
+    <br><br><button class="btn">{{ tr('Send transfer','Kirim transfer') }}</button>
+  </form>
+</div>
+{% endblock %}

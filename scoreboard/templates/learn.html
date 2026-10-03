@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} {{ item.title }} — OWASP Labs</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index', lang=lang) }}">🚩 OWASP Labs</a>
+  <span class="langtoggle" style="margin-left:auto">
+    <a href="{{ url_for('learn', code=code, lang='en') }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="{{ url_for('learn', code=code, lang='id') }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+</header>
+<main class="container" style="max-width:780px">
+  <a class="backlink" href="{{ url_for('learn_index', lang=lang) }}">← {{ tr('All topics','Semua materi') }}</a>
+  <div class="learnhead">
+    <span class="learncode">{{ code }}</span>
+    <div>
+      <h1 style="margin:0">{{ item.title }}
+        {% if item.level %}<span class="levtag">{{ item.level }}</span>{% endif %}</h1>
+      <div class="muted">{{ tr('Also known as','Dikenal juga sebagai') }}: {{ item.aka }}</div>
+    </div>
+  </div>
+
+  {% if item.objectives %}
+  <section class="callout obj">
+    <h3>🎯 {{ tr('Learning objectives','Tujuan belajar') }}</h3>
+    <ul class="objlist">
+      {% for o in item.objectives %}<li>{{ o|safe }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if item.analogy %}
+  <section class="callout analogy">
+    <h3>{{ item.analogy.icon or '💡' }} {{ tr('Everyday analogy','Analogi sehari-hari') }}</h3>
+    {% if item.analogy.title %}<p class="analogy-t"><b>{{ item.analogy.title|safe }}</b></p>{% endif %}
+    <p>{{ item.analogy.body|safe }}</p>
+  </section>
+  {% endif %}
+
+  {% for s in item.sections %}
+  <section class="learnsec">
+    <h3>{{ s.h }}</h3>
+    <p>{{ s.body|safe }}</p>
+    {% if loop.index == 2 and diagram %}
+    <figure class="diagram">{{ diagram|safe }}
+      <figcaption>{{ tr('Attack flow','Alur serangan') }}</figcaption></figure>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {% if item.walkthrough %}
+  <section class="callout walk">
+    <h3>🧪 {{ tr('Worked example','Contoh langkah demi langkah') }}</h3>
+    {% if item.walkthrough.scenario %}
+    <p class="walk-sc"><b>{{ tr('Scenario','Skenario') }}:</b> {{ item.walkthrough.scenario|safe }}</p>
+    {% endif %}
+    <ol class="steps">
+      {% for st in item.walkthrough.steps %}<li>{{ st|safe }}</li>{% endfor %}
+    </ol>
+    {% if item.walkthrough.result %}
+    <p class="walk-res"><b>{{ tr('Result','Hasil') }}:</b> {{ item.walkthrough.result|safe }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if item.glossary %}
+  <section class="callout gloss">
+    <h3>📖 {{ tr('Key terms','Istilah penting') }}</h3>
+    <dl class="glosslist">
+      {% for g in item.glossary %}
+      <dt>{{ g.t|safe }}</dt><dd>{{ g.d|safe }}</dd>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if item.quiz %}
+  <section class="callout quiz">
+    <h3>✅ {{ tr('Check yourself','Uji pemahamanmu') }}</h3>
+    {% for q in item.quiz %}
+    <details class="sol">
+      <summary>{{ q.q|safe }}</summary>
+      <p>{{ q.a|safe }}</p>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="learnnav">
+    {% if prev %}<a class="btn ghost" href="{{ url_for('learn', code=prev, lang=lang) }}">← {{ prev }}</a>{% else %}<span></span>{% endif %}
+    <a class="btn" href="{{ url_for('index', lang=lang) }}">{{ tr('Go practice →','Ayo praktik →') }}</a>
+    {% if nxt %}<a class="btn ghost" href="{{ url_for('learn', code=nxt, lang=lang) }}">{{ nxt }} →</a>{% else %}<span></span>{% endif %}
+  </div>
+</main>
+<footer class="footer"><span>OWASP Top 10 (2021)</span></footer>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

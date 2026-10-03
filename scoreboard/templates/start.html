@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr("How to play — OWASP Labs","Cara main — OWASP Labs") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index', lang=lang) }}">🚩 OWASP Labs</a>
+  <span style="margin-left:auto;display:flex;gap:12px;align-items:center">
+    <a class="muted" style="font-size:13px" href="{{ url_for('index', lang=lang) }}">← {{ tr("Scoreboard","Papan skor") }}</a>
+    <span class="langtoggle">
+      <a href="{{ url_for('start', lang='en') }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+      <a href="{{ url_for('start', lang='id') }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+    </span>
+  </span>
+</header>
+
+<main class="container">
+  <h1 style="margin:0 0 4px">{{ tr("New here? Let NOVA show you the ropes.","Baru di sini? Biar NOVA yang pandu.") }}</h1>
+  <p class="muted" style="margin:0 0 20px">{{ tr("A 60-second tour of how these hacking labs work.","Tur 60 detik cara kerja lab peretasan ini.") }}</p>
+
+  <div class="startwrap">
+
+    <!-- ── The character ─────────────────────────────────────────────── -->
+    <div class="novaframe">
+      <span class="novacorner tl"></span><span class="novacorner tr"></span>
+      <span class="novacorner bl"></span><span class="novacorner br"></span>
+      <span class="novalabel">▲ {{ tr("INCOMING TRANSMISSION","TRANSMISI MASUK") }}</span>
+
+      <svg class="nova" viewBox="0 0 440 600" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="{{ tr("NOVA, a netrunner guide","NOVA, pemandu netrunner") }}">
+        <defs>
+          <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff5ea8"/><stop offset="1" stop-color="#8a0f5a"/>
+          </linearGradient>
+          <linearGradient id="jacketG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#241041"/><stop offset="1" stop-color="#0c0418"/>
+          </linearGradient>
+          <radialGradient id="haloG" cx="0.5" cy="0.42" r="0.6">
+            <stop offset="0" stop-color="#ff2e88" stop-opacity="0.30"/>
+            <stop offset="0.6" stop-color="#00f0ff" stop-opacity="0.08"/>
+            <stop offset="1" stop-color="#00f0ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- backdrop halo + HUD ring -->
+        <circle cx="220" cy="248" r="210" fill="url(#haloG)"/>
+        <circle cx="220" cy="240" r="176" fill="none" stroke="#00f0ff" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="3 10"/>
+
+        <!-- shoulders / jacket -->
+        <path d="M40,600 C54,472 132,412 220,412 C308,412 386,472 400,600 Z" fill="url(#jacketG)" stroke="#ff2e88" stroke-opacity="0.5" stroke-width="2"/>
+        <path d="M188,404 L150,600 L138,600 C150,500 150,470 172,430 Z" fill="#00f0ff" fill-opacity="0.10"/>
+        <path d="M252,404 L290,600 L302,600 C290,500 290,470 268,430 Z" fill="#00f0ff" fill-opacity="0.10"/>
+        <!-- collar neon trim -->
+        <path d="M188,404 C205,440 235,440 252,404" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-opacity="0.8"/>
+        <path d="M176,414 L150,470 M264,414 L290,470" stroke="#ff2e88" stroke-width="2" stroke-opacity="0.7"/>
+
+        <!-- back hair -->
+        <path d="M112,175 C82,60 168,30 220,30 C272,30 358,60 328,175 C346,275 322,372 306,410 L280,392 C302,300 296,205 288,172 L152,172 C144,205 138,300 160,392 L134,410 C118,372 94,275 112,175 Z" fill="url(#hairG)"/>
+
+        <!-- neck -->
+        <path d="M192,352 C192,388 248,388 248,352 L248,312 L192,312 Z" fill="#f0b892"/>
+        <path d="M192,340 C210,360 230,360 248,340 L248,352 C230,372 210,372 192,352 Z" fill="#c98a68" fill-opacity="0.55"/>
+
+        <!-- face -->
+        <path d="M126,168 C120,252 158,314 220,328 C282,314 320,252 314,168 C305,120 268,98 220,98 C172,98 135,120 126,168 Z" fill="#f4c39c"/>
+        <!-- ears -->
+        <ellipse cx="124" cy="216" rx="13" ry="20" fill="#f0b892"/>
+        <ellipse cx="316" cy="216" rx="13" ry="20" fill="#f0b892"/>
+
+        <!-- headset band -->
+        <path d="M116,168 C150,72 290,72 324,168" fill="none" stroke="#1a0b2e" stroke-width="10" stroke-linecap="round"/>
+        <path d="M116,168 C150,72 290,72 324,168" fill="none" stroke="#00f0ff" stroke-width="2" stroke-opacity="0.7"/>
+        <!-- left earcup -->
+        <circle cx="118" cy="218" r="24" fill="#1a0b2e" stroke="#ff2e88" stroke-width="2.5"/>
+        <circle id="ncup" cx="118" cy="218" r="11" fill="#00f0ff" fill-opacity="0.85"/>
+        <!-- mic boom -->
+        <path d="M118,240 C110,308 152,312 186,292" fill="none" stroke="#1a0b2e" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="188" cy="290" r="6" fill="#ff2e88"/>
+
+        <!-- front fringe -->
+        <path d="M126,172 C122,120 150,96 220,92 C290,96 318,120 314,172 C300,150 286,142 268,152 C256,120 220,118 220,118 C220,118 184,120 172,152 C154,142 140,150 126,172 Z" fill="url(#hairG)"/>
+        <!-- cyan side lock -->
+        <path d="M150,150 C136,240 140,335 150,404 L170,400 C162,320 160,228 172,162 Z" fill="#00f0ff" fill-opacity="0.85"/>
+        <!-- shaved-temple circuit lines -->
+        <g stroke="#00f0ff" stroke-width="1.6" stroke-opacity="0.7" fill="none">
+          <path d="M300,150 L318,150 M300,164 L312,164 M300,178 L320,178"/>
+        </g>
+
+        <!-- brows -->
+        <path d="M162,188 C176,182 196,182 206,188" stroke="#7a1146" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M236,188 C248,182 268,182 280,188" stroke="#7a1146" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- left eye -->
+        <ellipse cx="184" cy="212" rx="24" ry="15" fill="#fff"/>
+        <circle id="neyeL" cx="186" cy="212" r="11" fill="#00d8ff"/>
+        <circle cx="186" cy="212" r="5" fill="#062033"/>
+        <circle cx="190" cy="208" r="2.6" fill="#fff"/>
+
+        <!-- right eye = cyber implant -->
+        <ellipse cx="262" cy="210" rx="24" ry="15" fill="#fff"/>
+        <circle id="neyeR" cx="260" cy="210" r="11" fill="#00d8ff"/>
+        <circle cx="260" cy="210" r="5" fill="#062033"/>
+        <circle cx="264" cy="206" r="2.6" fill="#fff"/>
+        <path d="M230,196 L296,196 L302,210 L296,224 L230,224 Z" fill="none" stroke="#ff2e88" stroke-width="2.4" stroke-opacity="0.9"/>
+        <path d="M296,196 L308,190 M296,224 L308,230" stroke="#ff2e88" stroke-width="2" stroke-opacity="0.8"/>
+        <circle cx="300" cy="210" r="2.6" fill="#f9f002"/>
+
+        <!-- nose + mouth -->
+        <path d="M218,228 C213,248 214,256 226,258" fill="none" stroke="#d99f78" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M198,278 C214,290 232,290 250,278" fill="none" stroke="#a63a5a" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M204,284 C218,292 230,292 244,284" fill="#ff6f9d" fill-opacity="0.55"/>
+        <!-- cheek accents -->
+        <path d="M158,244 l14,4 M282,244 l-14,4" stroke="#ff2e88" stroke-width="2.4" stroke-opacity="0.7" stroke-linecap="round"/>
+
+        <!-- neck circuit tattoo -->
+        <g stroke="#00f0ff" stroke-width="1.6" stroke-opacity="0.75" fill="none">
+          <path d="M232,332 L232,352 M232,340 L246,340 M246,340 L246,350"/>
+          <circle cx="232" cy="332" r="2" fill="#00f0ff"/>
+        </g>
+
+        <!-- raised hand — pointing up (viewer right) -->
+        <g>
+          <path d="M346,600 L350,470 C352,456 388,456 390,470 L394,600 Z" fill="url(#jacketG)" stroke="#ff2e88" stroke-opacity="0.5" stroke-width="1.6"/>
+          <path d="M352,472 C350,452 356,438 370,438 C384,438 392,452 390,472 C390,486 378,494 370,494 C362,494 352,486 352,472 Z" fill="#f4c39c"/>
+          <!-- index finger up -->
+          <path d="M362,446 L362,398 C362,389 366,384 372,384 C378,384 382,389 382,398 L382,448 Z" fill="#f4c39c"/>
+          <path d="M362,398 C362,389 366,384 372,384 C378,384 382,389 382,398" fill="none" stroke="#d99f78" stroke-width="1.4" stroke-opacity="0.6"/>
+          <!-- thumb -->
+          <path d="M352,470 C344,466 342,478 350,482 Z" fill="#f0b892"/>
+          <!-- knuckle lines -->
+          <path d="M360,470 h20 M360,478 h20" stroke="#d99f78" stroke-width="1.3" stroke-opacity="0.5"/>
+        </g>
+      </svg>
+
+      <div class="novatag">
+        <span class="novaname">NOVA</span>
+        <span class="novarole">{{ tr("netrunner · your fixer","netrunner · fixer-mu") }}</span>
+      </div>
+    </div>
+
+    <!-- ── The speech / stepper ──────────────────────────────────────── -->
+    <div class="speak" id="speak">
+      <div class="speakhead">
+        <span class="steptag" id="steptag">BOOT</span>
+        <span class="stepwho" id="stepwho"></span>
+      </div>
+      <h2 class="stepline" id="stepline"></h2>
+      <div class="stepbody" id="stepbody"></div>
+
+      <div class="stepdots" id="stepdots"></div>
+
+      <div class="stepnav">
+        <button class="btn ghost" id="prevbtn" type="button">‹ {{ tr("Back","Kembali") }}</button>
+        <button class="btn" id="nextbtn" type="button">{{ tr("Next","Lanjut") }} ›</button>
+        <a class="btn done" id="donebtn" href="{{ url_for('index', lang=lang) }}" style="display:none">{{ tr("Enter the labs ▸","Masuk ke lab ▸") }}</a>
+        <a class="skip muted" href="{{ url_for('index', lang=lang) }}">{{ tr("skip tour","lewati tur") }}</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>{{ tr("For authorized learning only. Skills you build here are for defending real systems.",
+              "Hanya untuk pembelajaran yang sah. Keterampilan di sini untuk mempertahankan sistem nyata.") }}</span>
+</footer>
+
+{% set steps = [
+  {"tag": tr("BOOT","BOOT"),
+   "who": tr("uplink established","uplink tersambung"),
+   "t": tr("Hey, choom.","Hai, choom."),
+   "b": tr("<p>Name's <b>NOVA</b> — your fixer for tonight. First time jacking into these labs? Stick with me and I'll get you street-ready in a minute.</p>",
+           "<p>Namaku <b>NOVA</b> — fixer-mu malam ini. Baru pertama masuk ke lab ini? Ikuti aku, satu menit kamu siap turun ke jalan.</p>")},
+
+  {"tag": tr("THE GRID","ARENA"),
+   "who": tr("what is this place","tempat apa ini"),
+   "t": tr("This is the training grid.","Ini arena latihan."),
+   "b": tr("<p>Four apps — a <b>shop</b>, a <b>bank</b>, an <b>HR intranet</b>, and a <b>smart tower</b>. They look and act like the real thing… but every one of them is riddled with security holes.</p>",
+           "<p>Empat aplikasi — <b>toko</b>, <b>bank</b>, <b>intranet HR</b>, dan <b>gedung pintar</b>. Semua terlihat dan berperilaku seperti aslinya… tapi tiap satunya penuh lubang keamanan.</p>")},
+
+  {"tag": tr("THE CATCH","TANTANGAN"),
+   "who": tr("no hand-holding","tanpa dituntun"),
+   "t": tr("Nothing is labeled.","Tak ada yang diberi label."),
+   "b": tr("<p>No big <span class='k'>HACK ME</span> signs. You've got to poke around, map the app, and <b>think like an attacker</b>. Finding the weakness <i>is</i> the game.</p>",
+           "<p>Tak ada papan <span class='k'>RETAS AKU</span>. Kamu harus mengulik, memetakan aplikasi, dan <b>berpikir seperti penyerang</b>. Menemukan kelemahannya <i>itulah</i> permainannya.</p>")},
+
+  {"tag": tr("STEP 1","LANGKAH 1"),
+   "who": tr("pick a target","pilih target"),
+   "t": tr("Open a lab.","Buka sebuah lab."),
+   "b": tr("<p>On the scoreboard, each lab has an <span class='k'>▸ Open</span> button. Start with <b>NovaShop</b> — it's the gentlest. Labs 1–3 hide <b>10 flaws</b> each; <b>Lab 4</b> is a 7-step story you crack in order.</p>",
+           "<p>Di papan skor, tiap lab punya tombol <span class='k'>▸ Buka</span>. Mulai dari <b>NovaShop</b> — paling ramah. Lab 1–3 masing-masing menyembunyikan <b>10 celah</b>; <b>Lab 4</b> cerita 7 langkah yang dipecahkan berurutan.</p>")},
+
+  {"tag": tr("STEP 2","LANGKAH 2"),
+   "who": tr("grab the loot","ambil hadiahnya"),
+   "t": tr("Find the flag.","Temukan flag."),
+   "b": tr("<p>Break something and you'll uncover a prize — a code like <span class='k'>FLAG{...}</span>. That's your proof you pulled it off. Copy it exactly, braces and all.</p>",
+           "<p>Bobol sesuatu dan kamu akan menemukan hadiah — kode seperti <span class='k'>FLAG{...}</span>. Itu bukti kamu berhasil. Salin persis, lengkap dengan kurung kurawalnya.</p>")},
+
+  {"tag": tr("STEP 3","LANGKAH 3"),
+   "who": tr("cash it in","tukarkan"),
+   "t": tr("Submit it here.","Kirim di sini."),
+   "b": tr("<p>Bring the flag back to the scoreboard and drop it in <span class='k'>Submit a flag</span>. Your score climbs and your name rises on the leaderboard. <b>37 flags</b> in all — reckon you can take 'em?</p>",
+           "<p>Bawa flag itu ke papan skor dan masukkan ke <span class='k'>Kirim flag</span>. Skormu naik dan namamu memanjat papan peringkat. <b>37 flag</b> total — sanggup ambil semua?</p>")},
+
+  {"tag": tr("STUCK?","BUNTU?"),
+   "who": tr("i've got you","aku bantu"),
+   "t": tr("Hit a wall? Use the hints.","Mentok? Pakai petunjuk."),
+   "b": tr("<p>Every lab has a <span class='k'>💡 Hints</span> button — a nudge first, and the full walkthrough only if you truly need it. No shame in it, choom.</p>",
+           "<p>Tiap lab punya tombol <span class='k'>💡 Petunjuk</span> — dorongan kecil dulu, panduan lengkap hanya kalau benar-benar perlu. Tak usah malu, choom.</p>")},
+
+  {"tag": tr("THEORY","TEORI"),
+   "who": tr("know your enemy","kenali musuhmu"),
+   "t": tr("Want the theory?","Mau teorinya?"),
+   "b": tr("<p>The <span class='k'>📚 Material</span> shelf breaks down all ten <b>OWASP Top 10</b> categories — plain language, real examples, how to find each bug and how to fix it.</p>",
+           "<p>Rak <span class='k'>📚 Materi</span> menjabarkan sepuluh kategori <b>OWASP Top 10</b> — bahasa sederhana, contoh nyata, cara menemukan tiap bug dan cara memperbaikinya.</p>")},
+
+  {"tag": tr("ONE RULE","SATU ATURAN"),
+   "who": tr("play it straight","main bersih"),
+   "t": tr("Keep it on the range.","Cukup di arena."),
+   "b": tr("<p>What you learn here is for <b>defending</b> real systems. Never touch anything you don't own or aren't allowed to test. Copy?</p>",
+           "<p>Yang kamu pelajari di sini untuk <b>mempertahankan</b> sistem nyata. Jangan sentuh apa pun yang bukan milikmu atau tanpa izin uji. Paham?</p>")},
+
+  {"tag": tr("GO","GAS"),
+   "who": tr("board's waiting","papan menunggu"),
+   "t": tr("That's the tour.","Itu turnya."),
+   "b": tr("<p>The grid's live and the board's waiting. Go make some noise — I'll be watching your flags roll in. <b>Preem work, choom.</b></p>",
+           "<p>Arena sudah hidup dan papan menunggu. Turun dan buat kegaduhan — aku pantau flag-mu berdatangan. <b>Kerja kelas atas, choom.</b></p>")}
+] %}
+<script>const STEPS = {{ steps|tojson }};</script>
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var i = 0;
+  var tag = document.getElementById("steptag"),
+      who = document.getElementById("stepwho"),
+      line = document.getElementById("stepline"),
+      body = document.getElementById("stepbody"),
+      dots = document.getElementById("stepdots"),
+      speak = document.getElementById("speak"),
+      prev = document.getElementById("prevbtn"),
+      next = document.getElementById("nextbtn"),
+      done = document.getElementById("donebtn");
+
+  // build progress dots
+  STEPS.forEach(function (_, n) {
+    var d = document.createElement("button");
+    d.type = "button"; d.className = "dot"; d.setAttribute("aria-label", "step " + (n + 1));
+    d.addEventListener("click", function () { go(n); });
+    dots.appendChild(d);
+  });
+  var dotEls = dots.querySelectorAll(".dot");
+
+  function render() {
+    var s = STEPS[i];
+    tag.textContent = s.tag;
+    who.textContent = s.who;
+    line.textContent = s.t;
+    body.innerHTML = s.b;
+    dotEls.forEach(function (d, n) {
+      d.classList.toggle("on", n === i);
+      d.classList.toggle("seen", n < i);
+    });
+    prev.style.visibility = i === 0 ? "hidden" : "visible";
+    var last = i === STEPS.length - 1;
+    next.style.display = last ? "none" : "";
+    done.style.display = last ? "" : "none";
+    if (!reduce) {
+      speak.classList.remove("pulse");
+      void speak.offsetWidth;   // restart animation
+      speak.classList.add("pulse");
+    }
+  }
+  function go(n) {
+    i = Math.max(0, Math.min(STEPS.length - 1, n));
+    render();
+  }
+  next.addEventListener("click", function () { go(i + 1); });
+  prev.addEventListener("click", function () { go(i - 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(i + 1);
+    else if (e.key === "ArrowLeft") go(i - 1);
+  });
+  render();
+})();
+</script>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

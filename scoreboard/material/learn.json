@@ -1,0 +1,472 @@
+{
+  "A01": {
+    "title": "Broken Access Control",
+    "aka": "IDOR · forced browsing · privilege escalation",
+    "level": "Beginner",
+    "objectives": [
+      "Explain the difference between <b>authentication</b> (who you are) and <b>authorization</b> (what you are allowed to do).",
+      "Recognise an <b>IDOR</b> by spotting an id in a URL, form, or cookie that you can change.",
+      "Describe why checks must run on the <b>server</b>, never in the browser.",
+      "State the golden rule of access control: <b>deny by default</b>."
+    ],
+    "analogy": {
+      "icon": "🏨",
+      "title": "The hotel key card",
+      "body": "You check in and get a key card for room 305. The card is proof of <i>who you are</i> (authentication). But imagine the door locks never actually checked the room number — any card opened any door. You could walk into room 306, 307, the manager's office... That is <b>broken access control</b>: the building trusts that you will only touch your own door, instead of the lock enforcing it. On a website the 'door number' is usually a number in the URL like <code>/order/305</code>."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Access control decides <b>who is allowed to do what</b>. It is 'broken' when the app lets a user act outside their permissions — reading or changing data that isn't theirs, or reaching admin features as an ordinary user. It has been the <b>#1 risk</b> in the OWASP Top 10."},
+      {"h": "How it works", "body": "The server trusts something the <i>user</i> controls (an id in the URL, a hidden form field, a role stored in a cookie) instead of asking itself: 'does <b>this logged-in user</b> own <b>this resource</b>?'. The most common form is <b>IDOR</b> (Insecure Direct Object Reference): you change an identifier like <code>/order/1001</code> to <code>/order/1337</code> and the server hands you someone else's object because it never verified ownership. A cousin is <b>forced browsing</b> — typing an admin URL like <code>/admin/accounts</code> directly even though no button linked to it."},
+      {"h": "Real-world example", "body": "In the labs you open your own order / bank statement / payslip, then change the number in the URL to read the admin's or CEO's record. In another lab a normal user simply visits <code>/admin/accounts</code> and the page loads because nobody checked their role. Real breaches at banks, telcos, and government portals have leaked millions of records this exact way."},
+      {"h": "Why it matters", "body": "Leads to data breaches (other users' private data), account takeover, and unauthorized admin actions — often with no special tools, just a browser and curiosity."},
+      {"h": "How to find it", "body": "For every id or reference in a URL, form, or cookie, ask: <i>what if I change it to someone else's?</i> Increase or decrease the number, or swap it for a known admin id. Also try opening admin-only pages directly while logged in as a normal user (forced browsing)."},
+      {"h": "How to prevent it", "body": "Check authorization on the <b>server</b> for every request — confirm the logged-in user owns or may access the resource (e.g. <code>WHERE id = ? AND owner_id = ?</code>). <b>Deny by default</b>: start from 'no access' and grant explicitly. Never rely on hiding URLs; unguessable IDs are a small bonus, not the actual control."}
+    ],
+    "walkthrough": {
+      "scenario": "You are logged into the shop as a normal customer and you just placed an order.",
+      "steps": [
+        "You open your order history and click your order. The address bar shows <code>/order/1001</code>.",
+        "You ask the key question: <i>what if that number isn't really mine to choose?</i>",
+        "You change the URL by hand to <code>/order/1000</code> and press Enter.",
+        "The page loads <b>someone else's order</b> — their name, address, and items — because the server only checked that you are logged in, not that order 1000 belongs to you.",
+        "You keep counting down (1000, 999, 998…) and can read every customer's order. That is IDOR."
+      ],
+      "result": "The fix is one line of logic: when loading order <code>N</code>, the server must also check <code>owner_id == current_user</code> and return <b>403 Forbidden</b> otherwise."
+    },
+    "glossary": [
+      {"t": "Authentication", "d": "Proving <i>who</i> you are — logging in with a username and password."},
+      {"t": "Authorization", "d": "Deciding <i>what</i> a logged-in user is allowed to do or see."},
+      {"t": "IDOR", "d": "Insecure Direct Object Reference — accessing an object by changing its id in the request because the server never checks ownership."},
+      {"t": "Forced browsing", "d": "Reaching a hidden or admin page by typing its URL directly, even though nothing linked to it."},
+      {"t": "403 Forbidden", "d": "The HTTP response a server should return when you are logged in but not allowed to access something."}
+    ],
+    "quiz": [
+      {"q": "Why isn't 'the admin link is hidden from normal users' enough protection?", "a": "Because hiding a link only changes what the browser shows — the URL still exists. Anyone can type <code>/admin/accounts</code> directly. Security must be enforced by a server-side check, not by hiding buttons."},
+      {"q": "A page loads <code>/invoice/58</code>. What is the very first thing you try to test for IDOR?", "a": "Change the number — try <code>/invoice/57</code> or <code>/invoice/1</code>. If you can see an invoice that isn't yours, the server failed to check ownership."},
+      {"q": "What does 'deny by default' mean in one sentence?", "a": "The system starts by assuming <b>no one</b> is allowed to do anything, and access is only granted where a rule explicitly permits it — so a forgotten check fails safe (locked), not open."}
+    ]
+  },
+  "A02": {
+    "title": "Cryptographic Failures",
+    "aka": "sensitive data exposure · weak or missing encryption",
+    "level": "Beginner → Intermediate",
+    "objectives": [
+      "Tell the difference between <b>encoding</b> (base64), <b>hashing</b>, and <b>encryption</b>.",
+      "Explain why <code>MD5</code> without salt is unsafe for passwords.",
+      "Recognise that base64 is <b>not</b> a form of protection.",
+      "Name the right tool for storing passwords (a slow, salted hash)."
+    ],
+    "analogy": {
+      "icon": "📔",
+      "title": "Diary lock vs. secret code",
+      "body": "Base64 is like writing your diary <i>backwards</i>: it looks scrambled, but anyone who notices can read it instantly — no key needed. A proper cipher (encryption) is like a padlock: without the key you're stuck. A password <i>hash</i> is different again: it's like a one-way meat grinder — you can turn a steak into mince, but never mince back into a steak. Storing passwords means grinding them so even the site owner can't read the original."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Failures in how sensitive data (passwords, cards, personal info) is protected — not protecting it at all, protecting it badly, or storing it so it can easily be recovered. (Formerly called 'Sensitive Data Exposure'.)"},
+      {"h": "How it works", "body": "Common mistakes: storing passwords as plain text or as <b>fast, unsalted</b> hashes (<code>MD5</code>/<code>SHA1</code>) that crack in seconds with a lookup table; 'encrypting' with reversible <b>encoding</b> like <code>base64</code> (which needs no key, so it protects nothing); using a home-made cipher like XOR with a key that is left lying around; sending data without HTTPS; or leaving secrets and keys inside code and backup files."},
+      {"h": "Real-world example", "body": "The labs store passwords as unsalted MD5, 'encrypt' PINs and ID numbers with base64 or XOR using a key leaked in a <code>.env</code> file, and leave full card numbers in a <code>backup.sql</code>. Once you leak that data (via SQLi or an exposed backup), it is instantly readable."},
+      {"h": "Why it matters", "body": "When data leaks, attackers read passwords, card numbers, and personal data directly — and because people reuse passwords, one leaked hash can unlock their email, social media, and bank too."},
+      {"h": "How to find it", "body": "Inspect how secrets are stored and transmitted. Are password hashes <b>salted</b> and <b>slow</b> (bcrypt / argon2)? Is the 'encryption' really just base64 or hex you can decode with no key? Is HTTPS enforced everywhere? Are keys sitting in the same place as the data they protect?"},
+      {"h": "How to prevent it", "body": "Hash passwords with a slow, salted algorithm (<code>bcrypt</code>, <code>scrypt</code>, <code>argon2</code>). Use strong, standard encryption (AES-GCM) with keys kept in a separate secret store for data at rest. Always use TLS/HTTPS. And don't store data you don't need — for example, never store a card's CVV."}
+    ],
+    "walkthrough": {
+      "scenario": "You dumped the users table and every password looks like <code>5f4dcc3b5aa765d61d8327deb882cf99</code>.",
+      "steps": [
+        "You notice each value is exactly 32 hex characters — the signature of an <b>MD5</b> hash.",
+        "MD5 is a one-way hash, so you can't 'decrypt' it. But it is <b>fast and unsalted</b>, which is the weakness.",
+        "You paste the hash into an online lookup (a 'rainbow table') or run a wordlist through a cracker.",
+        "The value <code>5f4dcc3b5aa765d61d8327deb882cf99</code> instantly comes back as the word <code>password</code>.",
+        "Because there was no salt, every user who chose the same password has the <i>identical</i> hash — crack one, crack them all."
+      ],
+      "result": "With <b>bcrypt</b> or <b>argon2</b> plus a unique salt per user, the same password would produce different, slow-to-crack hashes, and this lookup attack would fail."
+    },
+    "glossary": [
+      {"t": "Encoding (base64)", "d": "Reversibly rewriting data into another format. It needs no key, so it hides nothing from anyone who recognises it. <b>Not security.</b>"},
+      {"t": "Hashing", "d": "A one-way function: easy to compute forwards, practically impossible to reverse. Used to store passwords."},
+      {"t": "Salt", "d": "A random value added to each password before hashing, so identical passwords get different hashes and lookup tables become useless."},
+      {"t": "Encryption", "d": "Two-way scrambling that requires a secret <i>key</i> to reverse. Protects data as long as the key stays secret."},
+      {"t": "TLS / HTTPS", "d": "Encryption of data while it travels over the network, shown by the padlock in the browser."}
+    ],
+    "quiz": [
+      {"q": "A colleague says the app 'encrypts' cookies with base64. Why is that a red flag?", "a": "base64 is <b>encoding</b>, not encryption — it needs no key. Anyone can decode it in one step, so it provides zero protection. The data is effectively in plain text."},
+      {"q": "Two users both have the password <code>rahasia123</code>. In a safe system, should their stored hashes look the same?", "a": "No. With a unique <b>salt</b> per user, the two hashes are different. Identical hashes are a sign salting is missing, which makes cracking far easier."},
+      {"q": "Why is a <i>slow</i> hash (bcrypt/argon2) better than a fast one (MD5) for passwords?", "a": "Attackers guess billions of passwords per second against fast hashes. A deliberately slow hash makes each guess expensive, so large-scale cracking becomes impractical."}
+    ]
+  },
+  "A03": {
+    "title": "Injection",
+    "aka": "SQL injection · command injection · SSTI · (XSS is injection too)",
+    "level": "Intermediate",
+    "objectives": [
+      "Explain how mixing data and commands into one string causes injection.",
+      "Read a simple <b>SQL injection</b> payload and say what it does.",
+      "Distinguish server-side injection (SQLi, command) from client-side (<b>XSS</b>).",
+      "Describe why <b>parameterized queries</b> stop injection completely."
+    ],
+    "analogy": {
+      "icon": "📝",
+      "title": "The fill-in-the-blank form",
+      "body": "Imagine a receptionist reading a script aloud: <i>“Give the file for customer ______.”</i> You are supposed to say a name. But instead you say: <i>“John. And then unlock the vault and read out everyone's file.”</i> If the receptionist just reads whatever you handed them as if it were part of the script, your extra sentence becomes a command. Injection is exactly that: your <b>input</b> is glued into a command and the computer obeys the part you smuggled in."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Injection happens when <b>untrusted input is mixed into a command or query</b> that an interpreter runs, letting the attacker's input change what the command actually does."},
+      {"h": "How it works", "body": "If code builds a query by gluing strings — <code>SELECT * FROM users WHERE name = '[input]'</code> — an attacker submits <code>' OR '1'='1</code> or <code>' UNION SELECT ...</code> to break out of the data part and run their own SQL. The same idea applies to OS commands (<code>; cat secret.txt</code>), and to the browser, where injected HTML/JavaScript becomes <b>Cross-Site Scripting (XSS)</b>."},
+      {"h": "Real-world example", "body": "The labs' search boxes build SQL by string concatenation — you add a <code>UNION SELECT</code> to pull rows from a secret table the page was never meant to show. Another lab echoes your search term straight back into the page, so <code>&lt;script&gt;</code> you type runs as code (XSS). A third runs a ping tool where <code>127.0.0.1; cat secret.txt</code> smuggles in an extra OS command."},
+      {"h": "Why it matters", "body": "Attackers can read, change, or delete the whole database, bypass the login screen, steal other users' sessions (via XSS), and sometimes take over the server itself (command injection)."},
+      {"h": "How to find it", "body": "Put a single quote <code>'</code> into inputs and watch for database errors. Try classic payloads like <code>' OR '1'='1</code>. For XSS, submit <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> and see if it runs. Tools like <code>sqlmap</code> automate SQLi detection and extraction."},
+      {"h": "How to prevent it", "body": "Use <b>parameterized queries / prepared statements</b> — the gold standard — so input is always treated as data, never as code. For OS commands, avoid the shell and pass arguments as a list. For XSS, escape output by default (most template engines do this — the labs bypass it on purpose with <code>|safe</code>). Validating and allow-listing input helps too."}
+    ],
+    "walkthrough": {
+      "scenario": "A product search page runs <code>SELECT name, price FROM products WHERE name LIKE '%[your text]%'</code>.",
+      "steps": [
+        "You first type a single quote <code>'</code> into the search box. The page throws an SQL syntax error — a strong sign your input reaches the query raw.",
+        "You count the columns the page shows (name and price = <b>2 columns</b>).",
+        "You craft a payload that closes the string and adds your own query: <code>' UNION SELECT username, password FROM users -- </code>",
+        "The <code>UNION</code> stitches the users table onto the product results, and <code>--</code> comments out the rest of the original query.",
+        "The 'search results' now list usernames and password hashes that were never meant to appear on a product page."
+      ],
+      "result": "With a parameterized query, your quote and <code>UNION</code> would be searched for <i>as literal text</i> — you would simply get 'no products found', and nothing would execute."
+    },
+    "glossary": [
+      {"t": "SQL", "d": "The language used to ask a database questions, e.g. <code>SELECT ... FROM ... WHERE ...</code>."},
+      {"t": "Payload", "d": "The crafted input an attacker sends to trigger a vulnerability."},
+      {"t": "UNION SELECT", "d": "A SQL feature that merges the results of a second query onto the first — abused to read tables the page never intended to show."},
+      {"t": "Parameterized query", "d": "A query where input is sent separately from the SQL text, so it can never be treated as code. The main fix for SQLi."},
+      {"t": "XSS", "d": "Cross-Site Scripting — injecting HTML/JavaScript that runs in another user's browser."}
+    ],
+    "quiz": [
+      {"q": "Why does typing a single quote <code>'</code> often reveal SQL injection?", "a": "The quote is what ends a string in SQL. If your quote reaches the query un-escaped, it breaks the SQL syntax and the database throws an error — showing your input is being treated as code, not just data."},
+      {"q": "What is the difference between SQL injection and XSS?", "a": "SQL injection targets the <b>server's database</b> (runs your SQL). XSS targets <b>another user's browser</b> (runs your JavaScript when they view the page). Both are injection, but into different interpreters."},
+      {"q": "A WAF (web application firewall) blocks the payload <code>' OR '1'='1</code>. Is the app now safe from injection?", "a": "No. A WAF only filters known patterns and can be bypassed with clever encoding. The real fix is parameterized queries, which make injection structurally impossible."}
+    ]
+  },
+  "A04": {
+    "title": "Insecure Design",
+    "aka": "business logic flaws · missing security design",
+    "level": "Intermediate",
+    "objectives": [
+      "Explain why a bug in the <b>design</b> is different from a bug in the <b>code</b>.",
+      "Give an example of a business rule that must be enforced on the server.",
+      "Describe what an 'abuse case' is.",
+      "Recognise that some flaws can't be fixed with a filter — the logic must change."
+    ],
+    "analogy": {
+      "icon": "🛒",
+      "title": "The broken cashier rule",
+      "body": "A supermarket lets you type the <i>quantity</i> of each item yourself at self-checkout. Someone types <b>−3</b> apples. The till dutifully does the maths: −3 × Rp5.000 = <b>minus Rp15.000</b>, and hands them store credit. Nothing 'broke' — the calculator worked perfectly. The <b>rule</b> 'you can't buy a negative amount' was simply never written down. Insecure design is a missing rule, not a typo in the code."
+    },
+    "sections": [
+      {"h": "What it is", "body": "A flaw in the <b>design or logic itself</b>, not a coding bug. The feature works exactly as written — but the design forgot a security or business rule. You can't patch it with a filter; the design must change."},
+      {"h": "How it works", "body": "The app trusts a value or flow it shouldn't: a quantity field with no 'must be positive' rule, a refund that can go negative, an approval step anyone can trigger, or no limit on how many times an action can run."},
+      {"h": "Real-world example", "body": "In the labs a <b>negative quantity</b> at checkout drives the total below zero (free store credit), a <b>negative transfer</b> credits your own account, or you <b>approve your own</b> large expense because there is no separation of duties. Each uses perfectly valid inputs in a way the designer never considered."},
+      {"h": "Why it matters", "body": "Causes fraud and financial loss, and is often invisible to automated scanners because nothing is technically 'malformed' — the abuse uses valid inputs through valid features."},
+      {"h": "How to find it", "body": "Think like an abuser, not just a hacker. For every workflow ask: <i>what rule is assumed but not enforced?</i> Try negative numbers, huge numbers, skipping a step, replaying a request, or doing an action as the wrong role."},
+      {"h": "How to prevent it", "body": "Threat-model features <i>before</i> building them. Validate business rules on the server (quantity &gt; 0, totals &ge; 0). Enforce separation of duties, approvals, and rate limits. Write 'abuse cases' alongside your normal use cases so the 'what could go wrong' is designed in from the start."}
+    ],
+    "walkthrough": {
+      "scenario": "A bank transfer form asks for a recipient and an amount, then does <code>sender.balance -= amount; recipient.balance += amount</code>.",
+      "steps": [
+        "You have Rp0 in your account and want more.",
+        "You start a transfer <i>to yourself</i> and, in the amount box, type a <b>negative</b> number: <code>-1000000</code>.",
+        "The server never checks that amount &gt; 0, so it runs the maths literally.",
+        "<code>your.balance -= (-1000000)</code> becomes <code>your.balance += 1000000</code> — you just credited yourself a million.",
+        "No malware, no exploit code — only a minus sign the designer forgot to forbid."
+      ],
+      "result": "The fix lives in the design, not a filter: the transfer rule must state <code>amount &gt; 0</code> (and check funds) on the server before any money moves."
+    },
+    "glossary": [
+      {"t": "Business logic", "d": "The rules that describe how a feature is <i>supposed</i> to behave (e.g. 'you can't transfer more than your balance')."},
+      {"t": "Abuse case", "d": "A deliberately hostile scenario written next to a normal use case — 'what if the user tries to cheat here?'"},
+      {"t": "Separation of duties", "d": "A control where the person who <i>requests</i> an action can't be the same person who <i>approves</i> it."},
+      {"t": "Threat modeling", "d": "Thinking through how a feature could be attacked <i>before</i> it is built, so defenses are designed in."},
+      {"t": "Server-side validation", "d": "Checking rules on the server, where the user can't tamper with them, rather than only in the browser."}
+    ],
+    "quiz": [
+      {"q": "Why can't an insecure-design flaw usually be fixed by adding an input filter?", "a": "Because the input is often <i>valid</i> (a real number, a real recipient). The problem is a missing rule in the logic itself, so the design — not the input handling — has to change."},
+      {"q": "A checkout accepts quantity <code>-5</code> and lowers the total. What single rule was missing?", "a": "A server-side rule that quantity must be a positive whole number (<code>quantity &gt; 0</code>). Without it, negative values flow straight into the price maths."},
+      {"q": "Give one reason automated scanners often miss these flaws.", "a": "Scanners look for malformed or malicious-looking input. Insecure design abuses <b>valid</b> input through <b>valid</b> features, so nothing looks technically wrong to a scanner — you need human reasoning about the business rules."}
+    ]
+  },
+  "A05": {
+    "title": "Security Misconfiguration",
+    "aka": "default configs · verbose errors · exposed files",
+    "level": "Beginner",
+    "objectives": [
+      "List common misconfigurations (debug on, default passwords, exposed files).",
+      "Explain why a <code>.env</code> or <code>.git</code> folder must never be web-reachable.",
+      "Understand how a stack trace helps an attacker.",
+      "Describe 'harden by default' and why it should be automated."
+    ],
+    "analogy": {
+      "icon": "🏠",
+      "title": "The house with the spare key under the mat",
+      "body": "You buy a strong house with a good lock — but you leave the <i>installation manual</i> on the porch, the factory PIN still set to <code>0000</code>, and the spare key under the mat where everyone looks. The house isn't badly built; it's badly <b>set up</b>. Security misconfiguration is leaving the digital equivalents lying around: default passwords, debug pages, and files like <code>.env</code> that hold the keys."
+    },
+    "sections": [
+      {"h": "What it is", "body": "The software is fine, but it's <b>set up insecurely</b> — default accounts left enabled, debug mode on in production, unnecessary features turned on, or sensitive files left reachable by the web server."},
+      {"h": "How it works", "body": "Common cases: debug pages and stack traces shown to users (leaking file paths, code, and secrets), default or weak admin passwords, directory listing turned on, and config or backup files (<code>.env</code>, <code>.git</code>, <code>backup.sql</code>) served directly by the web server, plus missing security headers."},
+      {"h": "Real-world example", "body": "The labs ship with DEBUG on, a default admin password, and serve <code>/.env</code>, <code>/.git/config</code>, and <code>/backup.sql</code> directly — which leak the very secrets (keys, passwords, database dumps) used to break in further. One lab even has a leftover <code>/debug/config</code> endpoint that prints the whole configuration."},
+      {"h": "Why it matters", "body": "Leaked secrets and internal details hand attackers the keys to escalate every other attack — a single exposed <code>.env</code> can contain the database password and signing keys for the whole site."},
+      {"h": "How to find it", "body": "Check <code>/robots.txt</code>, then try common files by hand: <code>/.env</code>, <code>/.git/config</code>, <code>/backup.sql</code>, <code>/config.php.bak</code>. Trigger an error (e.g. a broken parameter) to see if a stack trace appears. Test default credentials like <code>admin/admin</code>."},
+      {"h": "How to prevent it", "body": "Harden by default: turn <b>off</b> debug in production, remove default accounts, deny access to dotfiles and backups at the web server, add security headers, keep config files out of the web root, and <b>automate</b> the hardening so every deploy is configured the same safe way."}
+    ],
+    "walkthrough": {
+      "scenario": "You're probing a site and want a foothold before attacking any feature.",
+      "steps": [
+        "You guess that the developers used a <code>.env</code> file for secrets, so you request <code>https://site/.env</code> directly.",
+        "The web server, misconfigured to serve dotfiles, returns it as plain text.",
+        "Inside you find <code>DB_PASSWORD=...</code>, a <code>SECRET_KEY=...</code>, and an <code>SSN_KEY=...</code> used to encrypt personal data.",
+        "That one file now feeds several other attacks: the DB password, the key to forge session cookies (A08), and the key to decrypt leaked data (A02).",
+        "You didn't exploit any clever bug — the server simply handed you the keys because it was set up to serve files it shouldn't."
+      ],
+      "result": "One web-server rule — deny requests for <code>.env</code>, <code>.git</code>, and backup files — closes this. Keeping secrets outside the web root closes it for good."
+    },
+    "glossary": [
+      {"t": ".env file", "d": "A file holding configuration secrets (passwords, keys). It must never be reachable from the web."},
+      {"t": ".git folder", "d": "Version-control data. If exposed, attackers can download your entire source code and its history."},
+      {"t": "Stack trace", "d": "A detailed error report meant for developers. Shown to users, it leaks file paths, code, and sometimes secrets."},
+      {"t": "Debug mode", "d": "A developer setting that shows detailed errors and tools. Safe locally, dangerous in production."},
+      {"t": "Security header", "d": "An HTTP response header (like <code>Content-Security-Policy</code>) that tells the browser to behave more safely."}
+    ],
+    "quiz": [
+      {"q": "Why is leaving debug mode on in production dangerous?", "a": "Debug mode shows full stack traces and internals to any visitor when an error happens — leaking file paths, code, and sometimes secrets — and often enables extra tools an attacker can misuse."},
+      {"q": "The site returns your source code when you request <code>/.git/config</code>. What's the underlying mistake?", "a": "The web server is serving files that should never be public. The <code>.git</code> folder (and <code>.env</code>, backups) must be blocked at the server or kept outside the web root entirely."},
+      {"q": "Why should hardening be <b>automated</b> rather than done by hand each deploy?", "a": "Manual steps get forgotten, so one server ends up with debug on or a default password. Automation applies the same safe configuration every time, removing human error."}
+    ]
+  },
+  "A06": {
+    "title": "Vulnerable and Outdated Components",
+    "aka": "known-vulnerable libraries · supply chain",
+    "level": "Intermediate → Advanced",
+    "objectives": [
+      "Explain how your app inherits vulnerabilities from its libraries.",
+      "Define what a <b>CVE</b> is.",
+      "Understand why an old YAML/XML parser can lead to code execution.",
+      "Name a tool that scans your dependencies for known issues."
+    ],
+    "analogy": {
+      "icon": "🔧",
+      "title": "The recalled car part",
+      "body": "You build a great car, but one bolt in the brakes comes from a supplier who later issues a recall — that exact bolt is known to snap. Your engineering was flawless, yet your car is now dangerous because of a part you bought. Software is the same: you 'buy in' dozens of libraries. When one gets a public <b>CVE</b> (a known, published defect), every app using that version inherits the danger until they swap the part."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Your app depends on libraries and frameworks written by others. If any one of them is outdated and has a <b>known vulnerability (CVE)</b>, your app inherits it — even when your own code is perfect."},
+      {"h": "How it works", "body": "Attackers look up which versions you run (often visible in error pages, headers, or lockfiles) and fire off public exploits for known CVEs. Classic cases: an old YAML or XML parser that allows unsafe <b>deserialization</b> or <b>XXE</b>, the Log4Shell logging bug, or an outdated web framework."},
+      {"h": "Real-world example", "body": "The labs pin an outdated <code>PyYAML</code> whose unsafe loader turns a crafted YAML file into <b>remote code execution</b>, and an old <code>lxml</code> vulnerable to XXE (reading server files via a malicious XML). A dependency scanner like <code>pip-audit</code> flags both immediately."},
+      {"h": "Why it matters", "body": "You get whatever the CVE allows — frequently <b>remote code execution</b>, the worst outcome. Many of the largest breaches in history started with a single unpatched component that everyone forgot about."},
+      {"h": "How to find it", "body": "Inventory your dependencies and their exact versions, then run Software Composition Analysis (<code>pip-audit</code>, <code>npm audit</code>, GitHub Dependabot, OWASP Dependency-Check) which compares them against public CVE databases."},
+      {"h": "How to prevent it", "body": "Keep dependencies patched, remove ones you no longer use, subscribe to CVE feeds for what you ship, and run a dependency scanner in your CI pipeline so a vulnerable or outdated component <b>fails the build</b> before it ever reaches production."}
+    ],
+    "walkthrough": {
+      "scenario": "An app lets you upload a <code>.yaml</code> settings file, and its <code>requirements.txt</code> pins an old <code>PyYAML</code>.",
+      "steps": [
+        "You check the pinned version and search a CVE database — it's a version whose <code>yaml.load()</code> is unsafe by default.",
+        "Unsafe YAML loading can build arbitrary Python objects, not just plain data.",
+        "You craft a YAML file with a special tag such as <code>!!python/object/apply:os.system ['id']</code>.",
+        "You upload it; the app calls the vulnerable loader, which <b>executes the command</b> while building the object.",
+        "You have gone from 'uploading a settings file' to running commands on the server — remote code execution — without touching the app's own code."
+      ],
+      "result": "Two fixes: use the safe loader (<code>yaml.safe_load</code>) which only builds plain data, <b>and</b> upgrade PyYAML to a patched version. A scanner in CI would have blocked the old version from shipping."
+    },
+    "glossary": [
+      {"t": "Dependency / library", "d": "Third-party code your app includes so you don't rewrite everything yourself."},
+      {"t": "CVE", "d": "Common Vulnerabilities and Exposures — a public catalogue entry describing a specific known security flaw, with an id like <code>CVE-2020-1234</code>."},
+      {"t": "Deserialization", "d": "Turning stored/transmitted data back into live objects. Unsafe deserialization can build dangerous objects and run code."},
+      {"t": "XXE", "d": "XML External Entity — abusing an XML parser to read server files or make it fetch internal URLs."},
+      {"t": "SCA / dependency scanner", "d": "Software Composition Analysis — a tool that lists your libraries and flags ones with known CVEs (e.g. <code>pip-audit</code>)."}
+    ],
+    "quiz": [
+      {"q": "Your own code has zero bugs. Can your app still be vulnerable through A06?", "a": "Yes. If a library you depend on has a known CVE, your app inherits that vulnerability regardless of how clean your own code is — until you update the component."},
+      {"q": "Why is <code>yaml.safe_load</code> preferred over <code>yaml.load</code>?", "a": "The safe loader only builds plain data types (strings, lists, dicts). The unsafe loader can construct arbitrary objects, which crafted input abuses to execute code (RCE)."},
+      {"q": "What is the point of running a dependency scanner in CI?", "a": "It automatically checks every build against CVE databases and fails the build if a vulnerable or outdated component is present — catching the problem before it reaches production instead of after a breach."}
+    ]
+  },
+  "A07": {
+    "title": "Identification and Authentication Failures",
+    "aka": "broken authentication · weak credentials & sessions",
+    "level": "Beginner → Intermediate",
+    "objectives": [
+      "Explain what brute force is and why rate limiting stops it.",
+      "Understand why a 4-digit PIN is weak.",
+      "Recognise a forgeable session token (e.g. <code>base64(username)</code>).",
+      "Name defenses: lockout, MFA, and long random session IDs."
+    ],
+    "analogy": {
+      "icon": "🔐",
+      "title": "The bike lock and the wristband",
+      "body": "A 4-digit PIN padlock has only 10.000 combinations — a patient thief just tries 0000, 0001, 0002… and opens it within a day. That's <b>brute force</b>, and a good lock fights back by jamming after a few wrong tries (<b>lockout</b>). Now the 'remember me' token: imagine a festival wristband that just says your name in plain text. Anyone can write their <i>own</i> wristband saying 'ADMIN' and walk in. A safe token is instead like a hologram wristband that can't be forged."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Weaknesses in <b>proving who a user is</b> — letting attackers guess, brute-force, or bypass the login and the session that keeps you logged in."},
+      {"h": "How it works", "body": "No rate limiting or lockout (so attackers try passwords endlessly), weak or default passwords, short numeric PINs, session tokens that are predictable or <b>forgeable</b>, missing multi-factor authentication (MFA), and sessions that never expire."},
+      {"h": "Real-world example", "body": "The labs allow unlimited login attempts, so you can brute-force the admin password or a <b>4-digit PIN</b> (only 10.000 options) with a short script. Another lab's 'remember me' cookie is just <code>base64(username)</code> — you decode it, change the name to <code>admin</code>, re-encode it, and you are logged in as admin."},
+      {"h": "Why it matters", "body": "Leads straight to account takeover — including admin accounts and everything they can do. Because people reuse passwords, a breach here often unlocks their other accounts too."},
+      {"h": "How to find it", "body": "Test whether repeated wrong logins ever get blocked (rate limiting / lockout). Try default and common passwords. Inspect session tokens and 'remember me' cookies — are they long, random and signed, or something guessable you can decode and edit?"},
+      {"h": "How to prevent it", "body": "Rate-limit and lock out after several failures, ban weak and breached passwords, require <b>MFA</b> for sensitive accounts, and use long random session IDs (or properly <i>signed</i> tokens) that <b>expire</b>. Log failed logins so brute force is visible."}
+    ],
+    "walkthrough": {
+      "scenario": "After logging in, the site sets a cookie <code>remember=YWRtaW4</code> to keep you signed in.",
+      "steps": [
+        "You spot that <code>YWRtaW4</code> looks like base64. You decode it and it reads <code>admin</code>... wait, yours should say your own name.",
+        "You log in as your normal user and check the cookie — it decodes to <code>budi</code>, your username. So the token is simply <code>base64(username)</code>, with no signature.",
+        "You take the word <code>admin</code> and base64-encode it yourself, getting <code>YWRtaW4=</code>.",
+        "You replace your cookie value with that and refresh the page.",
+        "The server decodes it, reads <code>admin</code>, and trusts it — you are now the administrator, no password needed."
+      ],
+      "result": "A safe token must be <b>signed</b> (or be a long random id stored server-side), so changing the username invalidates it. Encoding a name is not authentication."
+    },
+    "glossary": [
+      {"t": "Brute force", "d": "Trying many passwords or PINs automatically until one works."},
+      {"t": "Rate limiting / lockout", "d": "Blocking or slowing further attempts after several failures, which defeats brute force."},
+      {"t": "Session token", "d": "The value (usually a cookie) that keeps you logged in after you enter your password."},
+      {"t": "Forgeable token", "d": "A token an attacker can create or alter themselves because it isn't signed or random."},
+      {"t": "MFA", "d": "Multi-Factor Authentication — requiring a second proof (like a phone code) in addition to a password."}
+    ],
+    "quiz": [
+      {"q": "Why is a 4-digit PIN weak if there's no lockout?", "a": "There are only 10.000 possible PINs. Without a lockout or rate limit, a script can try all of them in seconds to minutes and is guaranteed to find the right one."},
+      {"q": "A 'remember me' cookie decodes cleanly from base64 to your username. Why is that dangerous?", "a": "It means the token is just your name with no signature. An attacker can encode <code>admin</code> the same way and impersonate the admin — the server has no way to tell it was forged."},
+      {"q": "Name two defenses that together stop most authentication attacks.", "a": "Rate limiting / account lockout (stops brute force) and MFA (a stolen or guessed password alone is no longer enough). Long, signed, expiring session tokens round it out."}
+    ]
+  },
+  "A08": {
+    "title": "Software and Data Integrity Failures",
+    "aka": "insecure deserialization · unsigned updates · JWT abuse",
+    "level": "Advanced",
+    "objectives": [
+      "Explain what it means to 'trust data without verifying its integrity'.",
+      "Understand why deserializing untrusted data can run code.",
+      "Read a JWT and know why <code>alg:none</code> is dangerous.",
+      "Describe how a leaked signing key lets an attacker forge tokens."
+    ],
+    "analogy": {
+      "icon": "✉️",
+      "title": "The signed letter",
+      "body": "A king's orders arrive sealed with his unique wax stamp. Guards obey because the seal proves the letter is genuine and unaltered. Now imagine the guards accept <i>any</i> letter, or a letter that says at the top 'this one needs no seal' (that's <code>alg:none</code>), or the king's stamp gets stolen (a leaked signing <b>key</b>). Suddenly anyone can send orders. Integrity failures are trusting a message without properly checking its seal."
+    },
+    "sections": [
+      {"h": "What it is", "body": "<b>Trusting code or data without verifying its integrity</b> — assuming something hasn't been tampered with when there is no check that actually proves it."},
+      {"h": "How it works", "body": "Examples: deserializing attacker-controlled data (<code>pickle</code>, Java, YAML) that quietly builds dangerous objects and runs code (RCE); accepting a <b>JWT</b> whose own header says 'no signature' (<code>alg:none</code>) or one signed with a leaked or weak secret; or auto-updating software from a source whose signature is never checked."},
+      {"h": "Real-world example", "body": "The labs accept a JWT with <code>alg:none</code> or one signed with a weak, guessable secret to make you admin; deserialize a malicious <code>pickle</code> cookie into a shell command (RCE); and let you forge a valid Flask session cookie once you've leaked its <code>SECRET_KEY</code> (see A05)."},
+      {"h": "Why it matters", "body": "Leads to privilege escalation (becoming admin), remote code execution, and supply-chain compromise where a poisoned update infects everyone who installs it."},
+      {"h": "How to find it", "body": "Look for serialized data in cookies and parameters (long base64 blobs). For JWTs, check how the <code>alg</code> field is handled — does the server accept <code>none</code>, or a different algorithm than expected? For updates and packages, ask: is the signature actually verified?"},
+      {"h": "How to prevent it", "body": "Never deserialize untrusted data with unsafe formats — use plain JSON or a safe loader. Verify signatures and <b>pin the accepted algorithm</b> (reject <code>none</code> and unexpected algorithms). Keep signing keys secret and rotate them if leaked. Sign and verify software updates and build artifacts."}
+    ],
+    "walkthrough": {
+      "scenario": "You log in and receive a JWT that decodes to <code>{\"user\":\"budi\",\"role\":\"user\"}</code>.",
+      "steps": [
+        "A JWT has three base64 parts: <b>header</b>.<b>payload</b>.<b>signature</b>. You decode the header and see <code>{\"alg\":\"HS256\"}</code>.",
+        "You want to be admin, so you change the payload to <code>{\"user\":\"budi\",\"role\":\"admin\"}</code>.",
+        "Normally the signature would no longer match — but you test the classic flaw: you change the header to <code>{\"alg\":\"none\"}</code> and delete the signature part entirely.",
+        "A vulnerable server sees <code>alg:none</code>, decides 'no signature needed', and accepts your edited payload as genuine.",
+        "The app now believes you are <code>role: admin</code>. If <code>alg:none</code> is blocked, the fallback is to brute-force a weak signing secret and re-sign the token properly."
+      ],
+      "result": "The server must <b>pin the algorithm</b> (only accept <code>HS256</code>, never <code>none</code>) and verify the signature with a strong, secret key. Then edited tokens are rejected."
+    },
+    "glossary": [
+      {"t": "Integrity", "d": "Assurance that data or code has not been changed since it was created or signed."},
+      {"t": "Serialization / deserialization", "d": "Turning objects into a storable/sendable form and back. Unsafe deserialization of attacker data can run code."},
+      {"t": "JWT", "d": "JSON Web Token — a signed token (header.payload.signature) used to carry login info like your role."},
+      {"t": "alg:none", "d": "A JWT header value claiming the token needs no signature. A server that honours it can be fed forged tokens."},
+      {"t": "Signing key / secret", "d": "The secret used to sign tokens or cookies. If leaked or weak, attackers can forge valid ones."}
+    ],
+    "quiz": [
+      {"q": "Why is deserializing an untrusted <code>pickle</code> blob dangerous?", "a": "Formats like pickle can reconstruct arbitrary objects and even run code as part of loading. Feeding it attacker-controlled data can therefore execute commands on the server (RCE)."},
+      {"q": "What is wrong with a server that accepts a JWT header of <code>alg:none</code>?", "a": "It means the server will trust a token with <b>no signature</b>. An attacker can edit the payload (e.g. set role=admin) and remove the signature, and the server accepts it as genuine."},
+      {"q": "You leaked a site's <code>SECRET_KEY</code>. Why is that catastrophic for session cookies?", "a": "The signing key is what makes a cookie un-forgeable. With the key, an attacker can craft and correctly sign their own session cookie (e.g. as admin), and the server will accept it as legitimate."}
+    ]
+  },
+  "A09": {
+    "title": "Security Logging and Monitoring Failures",
+    "aka": "insufficient logging · no detection or alerting",
+    "level": "Beginner",
+    "objectives": [
+      "Explain why logging security events matters.",
+      "List events that must be logged (failed logins, admin actions).",
+      "Understand the difference between logging and <b>monitoring/alerting</b>.",
+      "Describe why late detection makes a breach worse."
+    ],
+    "analogy": {
+      "icon": "📹",
+      "title": "The shop with no CCTV",
+      "body": "A shop gets robbed. The owner wants to know who did it — but there are no cameras, no records, nothing. Even if cameras existed, if nobody ever watches the screens, the theft still goes unnoticed until the shelves are empty. Logging is installing the cameras; <b>monitoring and alerting</b> is actually watching them and getting a phone buzz when something looks wrong. Without both, attacks happen invisibly."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Not recording security-relevant events — or recording them but never watching or alerting on them — so attacks happen <b>invisibly</b> and go undetected for a long time."},
+      {"h": "How it works", "body": "The app doesn't log failed logins, access-control denials, or privilege changes; or logs do exist but nobody monitors them and there are no alerts on suspicious patterns (like 500 failed logins in a minute)."},
+      {"h": "Real-world example", "body": "In the labs you brute-force logins, forge tokens, and move money — then open the audit log and find that <b>none of it was recorded</b>. In a real company, that silence is what lets an intruder stay for months."},
+      {"h": "Why it matters", "body": "Breaches get detected late — the industry average is measured in <i>months</i> — which gives attackers time to steal more, spread further, and cover their tracks. Without logs, incident response and forensics are almost impossible."},
+      {"h": "How to find it", "body": "After performing attacks, check what (if anything) was recorded. Are authentication failures, admin actions, and anomalies captured with enough detail? And crucially — could anyone actually be alerted, or do the logs just sit there?"},
+      {"h": "How to prevent it", "body": "Log security events with enough context (who, what, when, from where), centralize them in a tamper-evident store, and set <b>alerts</b> on thresholds (e.g. many failed logins). Then regularly test that your detection actually fires — an untested alarm is no alarm."}
+    ],
+    "walkthrough": {
+      "scenario": "You've just brute-forced an admin password over 3.000 attempts and logged in successfully.",
+      "steps": [
+        "3.000 failed logins from one place in a few minutes is about as loud as an attack gets.",
+        "You expect the account to be locked, or an admin to be alerted — but nothing happens.",
+        "You open the application's audit log to see your own trail.",
+        "There is <b>no record</b> of the failed attempts, and no record of the successful admin login either.",
+        "This means a real intrusion would leave no evidence and trigger no alarm — the defenders are blind."
+      ],
+      "result": "Every failed login and every admin action should be logged with a timestamp and source, shipped to a central system, and an alert should fire on a burst of failures. Detection turns a silent breach into a caught one."
+    },
+    "glossary": [
+      {"t": "Audit log", "d": "A record of security-relevant events (logins, admin actions, permission changes) kept for review."},
+      {"t": "Monitoring", "d": "Actively watching logs and metrics for signs of an attack — not just storing them."},
+      {"t": "Alerting", "d": "Automatically notifying someone when a suspicious pattern is detected (e.g. many failed logins)."},
+      {"t": "Dwell time", "d": "How long an attacker stays undetected inside a system. Poor logging makes it longer."},
+      {"t": "Tamper-evident", "d": "Storing logs so that anyone altering or deleting them leaves a trace."}
+    ],
+    "quiz": [
+      {"q": "Is it enough to simply write logs to a file?", "a": "No. Logs are only useful if someone (or something) <b>watches</b> them and can be <b>alerted</b>. Logs nobody reviews don't stop or even detect an attack — they only help forensics after the damage."},
+      {"q": "Name two events that should always be logged.", "a": "Failed login attempts and administrative/privileged actions (also access-control denials and permission changes). These are the events that reveal brute force and account misuse."},
+      {"q": "Why does poor logging make a breach more damaging?", "a": "Attacks go undetected far longer (months on average), so attackers steal more and spread further, and without logs the team can't reconstruct what happened to contain and recover."}
+    ]
+  },
+  "A10": {
+    "title": "Server-Side Request Forgery (SSRF)",
+    "aka": "SSRF",
+    "level": "Intermediate → Advanced",
+    "objectives": [
+      "Explain how SSRF makes the <b>server</b> send requests for the attacker.",
+      "Understand why internal addresses like <code>127.0.0.1</code> are the target.",
+      "Know what cloud metadata (<code>169.254.169.254</code>) is and why it's dangerous.",
+      "Describe why blocking must happen <i>after</i> DNS resolution."
+    ],
+    "analogy": {
+      "icon": "📞",
+      "title": "Tricking the receptionist to make the call",
+      "body": "You can't phone the CEO's private extension directly — the switchboard blocks outsiders. So instead you ask the <b>receptionist</b>: 'Please dial extension 100 and read me whatever they say.' The receptionist is <i>inside</i> the building and trusted, so the call goes through and they relay the answer. SSRF is exactly that: you can't reach the internal system, but you trick the server into reaching it <i>for you</i> and handing you the reply."
+    },
+    "sections": [
+      {"h": "What it is", "body": "Tricking the <b>server</b> into making requests to a destination the <b>attacker</b> chooses — often internal systems the attacker could never reach directly from the outside."},
+      {"h": "How it works", "body": "A feature fetches a URL you supply — import-from-URL, webhooks, link previews, a 'connectivity test', or PDF/image fetching. If the destination isn't validated, you point it at internal services (<code>127.0.0.1</code>, private IPs like <code>10.x</code> / <code>192.168.x</code>) or the cloud <b>metadata</b> address (<code>169.254.169.254</code>), and the trusted server fetches them and returns the response to you."},
+      {"h": "Real-world example", "body": "A lab's device 'connectivity test' lets you enter a URL to check. You enter <code>http://127.0.0.1:8005/internal/controller</code> — an endpoint that only accepts local requests — and the server dutifully fetches it and hands you back an internal secret (a JWT signing key) that unlocks the next stage of the attack."},
+      {"h": "Why it matters", "body": "Gives access to internal-only services and admin panels, and reading cloud metadata often means stealing the server's cloud credentials → full account takeover. SSRF can also be used to map (port-scan) the internal network."},
+      {"h": "How to find it", "body": "Find any feature that fetches a URL or host you control, then aim it at <code>localhost</code> / <code>127.0.0.1</code>, private IP ranges, and the metadata IP <code>169.254.169.254</code>, and watch whether the response comes back."},
+      {"h": "How to prevent it", "body": "Allow-list exactly which destinations are permitted (scheme and host). Resolve the DNS name first, then <b>block private, loopback, and metadata IP ranges after resolution</b> (to defeat DNS-rebinding tricks). Disable redirects, and isolate outbound traffic at the network layer so a fetch can't reach internal systems at all."}
+    ],
+    "walkthrough": {
+      "scenario": "A smart-building app has a 'Test connectivity' box where you type a device URL and it reports whether the device answered.",
+      "steps": [
+        "The box is meant for device addresses, but it will fetch <i>any</i> URL you give it — the request comes from the server, not your browser.",
+        "You know an internal-only endpoint exists at <code>http://127.0.0.1:8005/internal/controller</code> that refuses connections from the outside world.",
+        "You paste that internal URL into the connectivity box and submit.",
+        "The server — which <i>is</i> the inside — makes the request to its own <code>127.0.0.1</code> and gets a valid response.",
+        "The app shows you the reply, which contains an internal secret (a controller's signing key). You just read something you could never reach directly."
+      ],
+      "result": "The fix: validate the destination against an allow-list and, after resolving DNS, reject loopback/private/metadata IPs — plus isolate the server's network so <code>127.0.0.1</code> internal services aren't reachable via a fetch feature."
+    },
+    "glossary": [
+      {"t": "SSRF", "d": "Server-Side Request Forgery — making the server issue a request to a target the attacker picks."},
+      {"t": "127.0.0.1 / localhost", "d": "The machine's own address. Services here are usually meant for internal use only."},
+      {"t": "Private IP range", "d": "Addresses like <code>10.x</code>, <code>172.16–31.x</code>, <code>192.168.x</code> used inside a network, not reachable from the internet."},
+      {"t": "Cloud metadata (169.254.169.254)", "d": "A special internal address on cloud servers that can return credentials — a prime SSRF target."},
+      {"t": "DNS rebinding", "d": "A trick where a hostname resolves to a safe IP during validation, then to an internal IP during the real fetch."}
+    ],
+    "quiz": [
+      {"q": "In SSRF, who actually sends the malicious request — you or the server?", "a": "The <b>server</b> sends it. You only supply the URL; the server fetches it from its own trusted position, which is why it can reach internal systems you cannot."},
+      {"q": "Why is <code>169.254.169.254</code> such a prized SSRF target on cloud servers?", "a": "It's the cloud metadata endpoint, which can hand back the server's cloud credentials. Stealing those often means taking over the whole cloud account."},
+      {"q": "Why must the block on private/loopback IPs happen <i>after</i> DNS resolution?", "a": "Because a hostname can resolve to a harmless IP during the validation check and then to an internal IP when the real request is made (DNS rebinding). Checking the resolved IP at fetch time closes that gap."}
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ u['full_name'] }}</h1>
+{% if flag %}<div class="flag">🏁 {{ flag }}</div>{% endif %}
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+<div class="row">
+  <div class="panel" style="margin:0;flex:1">
+    <h3>{{ tr('Edit profile','Ubah profil') }}</h3>
+    <form method="post">
+      <label>{{ tr('Full name','Nama lengkap') }}</label><input name="full_name" type="text" value="{{ u['full_name'] }}">
+      <label>{{ tr('Title','Jabatan') }}</label><input name="title" type="text" value="{{ u['title'] }}">
+      <br><br><button class="btn">{{ tr('Save','Simpan') }}</button>
+    </form>
+  </div>
+  <div class="panel" style="margin:0;flex:1">
+    <h3>{{ tr('Account','Akun') }}</h3>
+    <table>
+      <tr><th>{{ tr('Username','Username') }}</th><td>{{ u['username'] }}</td></tr>
+      <tr><th>{{ tr('Role','Peran') }}</th><td>{{ u['role'] }}</td></tr>
+      <tr><th>{{ tr('Salary','Gaji') }}</th><td>${{ '{:,}'.format(u['salary']) }}</td></tr>
+      <tr><th>{{ tr('Note','Catatan') }}</th><td>{{ u['profile_note'] }}</td></tr>
+    </table>
+  </div>
+</div>
+{% endblock %}
