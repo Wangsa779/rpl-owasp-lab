@@ -24,7 +24,7 @@ app.secret_key = "meridian-super-secret-key"
 app.config["DEBUG"] = True
 
 from werkzeug.middleware.proxy_fix import ProxyFix
-app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1, x_prefix=1)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1, x_prefix=1)
 
 
 # ── i18n (English default / Bahasa Indonesia) ────────────────────────────────

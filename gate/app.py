@@ -28,7 +28,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 # Cookie must be valid for the whole site (/lab1, /lab2, …), not just /gate, so the
 # nginx auth_request subrequest sees it on every lab path.
 app.config["SESSION_COOKIE_PATH"] = "/"
-app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1, x_prefix=1)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1, x_prefix=1)
 
 DATA_DIR = os.environ.get("GATE_DATA_DIR", os.path.dirname(__file__))
 DB_PATH = os.path.join(DATA_DIR, "gate.db")

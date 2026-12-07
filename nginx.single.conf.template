@@ -28,6 +28,19 @@ http {
     keepalive_timeout   65;
     server_tokens       off;
 
+    # Preserve upstream X-Forwarded-Proto / X-Forwarded-Port from edge proxies
+    # (e.g. Railway / Render), falling back to nginx's own $scheme / $server_port
+    # when accessed directly over HTTP.
+    map $http_x_forwarded_proto $forwarded_proto {
+        default $http_x_forwarded_proto;
+        ""      $scheme;
+    }
+
+    map $http_x_forwarded_port $forwarded_port {
+        default $http_x_forwarded_port;
+        ""      $server_port;
+    }
+
     # Writable scratch files, all created by entrypoint.single.sh.
     client_body_temp_path /tmp/nginx/client_body;
     proxy_temp_path       /tmp/nginx/proxy;
@@ -36,9 +49,14 @@ http {
     scgi_temp_path        /tmp/nginx/scgi;
 
     server {
-        # Render/Northflank inject the public port through $PORT.
+        # Render/Northflank/Railway inject the public port through $PORT.
         listen 0.0.0.0:${PORT};
         server_name _;
+
+        # Never leak the internal container $PORT (e.g. :8080) in nginx-generated
+        # redirects (such as @gate_login or bare-prefix 301s).
+        absolute_redirect off;
+        port_in_redirect off;
 
         # The login/CMS app is open -- otherwise the login page itself would be
         # unreachable.  It lives on loopback port 8004 (gate).
@@ -46,11 +64,13 @@ http {
             proxy_pass http://127.0.0.1:8004/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /gate;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
         }
 
         # Convenience redirect for the bare prefix.
@@ -88,11 +108,13 @@ http {
             proxy_pass http://127.0.0.1:8000/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
         }
 
         # Lab 1 -- NovaShop (loopback 8001).
@@ -108,11 +130,13 @@ http {
             proxy_pass http://127.0.0.1:8001/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /lab1;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
 
             # Each lab uses Flask's default "session" cookie name.  Scope the
             # cookies to the lab's own path so labs cannot clobber each other.
@@ -132,11 +156,13 @@ http {
             proxy_pass http://127.0.0.1:8002/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /lab2;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
 
             proxy_cookie_path / /lab2/;
         }
@@ -154,11 +180,13 @@ http {
             proxy_pass http://127.0.0.1:8003/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /lab3;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
 
             proxy_cookie_path / /lab3/;
         }
@@ -176,11 +204,13 @@ http {
             proxy_pass http://127.0.0.1:8005/;
             proxy_http_version 1.1;
             proxy_set_header Host              $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $forwarded_proto;
+            proxy_set_header X-Forwarded-Port  $forwarded_port;
             proxy_set_header X-Forwarded-Host  $host;
             proxy_set_header X-Forwarded-Prefix /lab4;
             proxy_set_header X-Real-IP         $remote_addr;
             proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_redirect ~^https?://([^:/]+):[0-9]+(/.*)$ $forwarded_proto://$1$2;
 
             proxy_cookie_path / /lab4/;
         }
