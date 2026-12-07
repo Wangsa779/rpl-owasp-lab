@@ -28,6 +28,10 @@
       <button class="btn" type="submit">{{ tr('Sign in','Masuk') }} →</button>
     </form>
 
+    <p class="muted authfoot">
+      {{ tr('New here?','Belum punya akun?') }}
+      <a href="{{ url_for('register', next=nxt if nxt != '/labs/' else None) }}">{{ tr('Create an account','Buat akun') }}</a>
+    </p>
     <p class="muted authfoot">{{ tr('Authorized training use only.','Hanya untuk latihan yang sah.') }}</p>
   </div>
 <script src="{{ url_for('static', filename='fx.js') }}"></script>

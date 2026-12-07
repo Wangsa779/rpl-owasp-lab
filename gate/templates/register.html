@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr('Register — OWASP Labs','Daftar — OWASP Labs') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="authpage">
+  <span class="langtoggle authlang">
+    <a href="?lang=en&next={{ nxt|urlencode }}" class="{{ 'on' if lang=='en' else '' }}">EN</a>
+    <a href="?lang=id&next={{ nxt|urlencode }}" class="{{ 'on' if lang=='id' else '' }}">ID</a>
+  </span>
+
+  <div class="authcard">
+    <div class="authbrand">🚩</div>
+    <h1>OWASP Labs</h1>
+    <p class="muted authsub">{{ tr('Create an account to start the challenges.','Buat akun untuk memulai tantangan.') }}</p>
+
+    {% if error == 'invalid_username' %}
+      <div class="alert bad">{{ tr('Username must be 3–24 characters (letters, numbers, underscores).','Username harus 3–24 karakter (huruf, angka, garis bawah).') }}</div>
+    {% elif error == 'short_password' %}
+      <div class="alert bad">{{ tr('Password must be at least 6 characters.','Password minimal 6 karakter.') }}</div>
+    {% elif error == 'exists' %}
+      <div class="alert bad">{{ tr('That username is already taken.','Username tersebut sudah digunakan.') }}</div>
+    {% elif error == 'cap' %}
+      <div class="alert bad">{{ tr('Registration limit reached. Contact your instructor.','Batas pendaftaran tercapai. Hubungi instruktur.') }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('register') }}" class="authform">
+      <input type="hidden" name="next" value="{{ nxt }}">
+      <label>{{ tr('Username','Username') }}</label>
+      <input name="username" type="text" value="{{ username }}" autofocus required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="{{ tr('3–24 chars (letters, digits, _)','3–24 karakter (huruf, angka, _)') }}">
+      <label>{{ tr('Password','Password') }}</label>
+      <input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+      <button class="btn" type="submit">{{ tr('Create account','Daftar') }} →</button>
+    </form>
+
+    <p class="muted authfoot">
+      {{ tr('Already have an account?','Sudah punya akun?') }}
+      <a href="{{ url_for('login', next=nxt if nxt != '/' else None) }}">{{ tr('Sign in','Masuk') }}</a>
+    </p>
+    <p class="muted authfoot">{{ tr('Authorized training use only.','Hanya untuk latihan yang sah.') }}</p>
+  </div>
+<script src="{{ url_for('static', filename='fx.js') }}"></script>
+</body>
+</html>

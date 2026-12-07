@@ -13,6 +13,7 @@ Security notes (this one we DO want secure):
   * parameterized SQL, admin area behind a separate password
 """
 import os
+import re
 import sqlite3
 from functools import wraps
 
@@ -37,6 +38,9 @@ ADMIN_PASSWORD = os.environ.get("GATE_ADMIN_PASSWORD", "ChangeMeAdmin2026")
 # Seed account so the labs are reachable immediately after deploy.
 SEED_USER = os.environ.get("GATE_SEED_USER", "siswa")
 SEED_PASS = os.environ.get("GATE_SEED_PASS", "BelajarOWASP2026")
+
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
+MAX_USERS = int(os.environ.get("GATE_MAX_USERS", "200"))
 
 
 # ── i18n ──────────────────────────────────────────────────────────────────────
@@ -83,11 +87,11 @@ def init_db():
     conn.close()
 
 
-def safe_next(nxt):
+def safe_next(nxt, default="/labs/"):
     """Only allow redirects to local paths (avoid open-redirect)."""
     if nxt and nxt.startswith("/") and not nxt.startswith("//"):
         return nxt
-    return "/labs/"
+    return default
 
 
 # ── student login ─────────────────────────────────────────────────────────────
@@ -106,6 +110,46 @@ def login():
             return redirect(nxt)
         error = True
     return render_template("login.html", error=error, nxt=nxt)
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    nxt = safe_next(request.args.get("next") or request.form.get("next"), default="/")
+    error = None
+    username = ""
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not USERNAME_RE.match(username):
+            error = "invalid_username"
+        elif len(password) < 6:
+            error = "short_password"
+        else:
+            conn = db()
+            try:
+                exists = conn.execute(
+                    "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?)",
+                    (username,),
+                ).fetchone()
+                if exists:
+                    error = "exists"
+                else:
+                    total = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+                    if total >= MAX_USERS:
+                        error = "cap"
+                    else:
+                        conn.execute(
+                            "INSERT INTO users (username, pw_hash) VALUES (?,?)",
+                            (username, generate_password_hash(password)),
+                        )
+                        conn.commit()
+                        session["user"] = username
+                        return redirect(nxt)
+            except sqlite3.IntegrityError:
+                error = "exists"
+            finally:
+                conn.close()
+    return render_template("register.html", error=error, username=username, nxt=nxt)
 
 
 @app.route("/logout")
