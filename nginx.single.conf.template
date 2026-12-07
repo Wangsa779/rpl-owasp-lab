@@ -1,0 +1,201 @@
+# Single-container nginx config for Render / Northflank and other free container
+# platforms.  entrypoint.single.sh renders this file with:
+#
+#     envsubst '$PORT' < nginx.single.conf.template > /etc/nginx/nginx.conf
+#
+# Only ${PORT} is substituted; nginx variables such as $host and $request_uri
+# are left untouched.  Everything runs on loopback inside the container, so the
+# Docker Compose service hostnames are replaced by 127.0.0.1:<port>.
+
+worker_processes 1;
+pid /tmp/nginx/nginx.pid;
+
+# Every nginx runtime file lives under /tmp/nginx so the server can run as the
+# unprivileged appuser without writing to /var or /run.
+error_log /tmp/nginx/error.log warn;
+
+events {
+    worker_connections 256;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    access_log /tmp/nginx/access.log;
+
+    sendfile            on;
+    keepalive_timeout   65;
+    server_tokens       off;
+
+    # Writable scratch files, all created by entrypoint.single.sh.
+    client_body_temp_path /tmp/nginx/client_body;
+    proxy_temp_path       /tmp/nginx/proxy;
+    fastcgi_temp_path     /tmp/nginx/fastcgi;
+    uwsgi_temp_path       /tmp/nginx/uwsgi;
+    scgi_temp_path        /tmp/nginx/scgi;
+
+    server {
+        # Render/Northflank inject the public port through $PORT.
+        listen 0.0.0.0:${PORT};
+        server_name _;
+
+        # The login/CMS app is open -- otherwise the login page itself would be
+        # unreachable.  It lives on loopback port 8004 (gate).
+        location /gate/ {
+            proxy_pass http://127.0.0.1:8004/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /gate;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        }
+
+        # Convenience redirect for the bare prefix.
+        location = /gate {
+            return 301 /gate/;
+        }
+
+        # Internal endpoint nginx uses to check the session cookie on each lab
+        # request.  `internal` means clients cannot call it directly.
+        location = /gate/validate {
+            internal;
+            proxy_pass http://127.0.0.1:8004/validate;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        }
+
+        # Where unauthenticated lab requests get sent.
+        location @gate_login {
+            return 302 /gate/login?next=$request_uri;
+        }
+
+        # The scoreboard / landing page is served at "/" from loopback port 8000.
+        location / {
+            auth_request /gate/validate;
+            auth_request_set $labuser $upstream_http_x_user;
+            error_page 401 = @gate_login;
+
+            client_max_body_size 512k;
+            proxy_read_timeout 30s;
+
+            proxy_set_header X-Lab-User        $labuser;
+            proxy_pass http://127.0.0.1:8000/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        }
+
+        # Lab 1 -- NovaShop (loopback 8001).
+        location /lab1/ {
+            auth_request /gate/validate;
+            auth_request_set $labuser $upstream_http_x_user;
+            error_page 401 = @gate_login;
+
+            client_max_body_size 512k;
+            proxy_read_timeout 30s;
+
+            proxy_set_header X-Lab-User        $labuser;
+            proxy_pass http://127.0.0.1:8001/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /lab1;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+
+            # Each lab uses Flask's default "session" cookie name.  Scope the
+            # cookies to the lab's own path so labs cannot clobber each other.
+            proxy_cookie_path / /lab1/;
+        }
+
+        # Lab 2 -- MeridianBank (loopback 8002).
+        location /lab2/ {
+            auth_request /gate/validate;
+            auth_request_set $labuser $upstream_http_x_user;
+            error_page 401 = @gate_login;
+
+            client_max_body_size 512k;
+            proxy_read_timeout 30s;
+
+            proxy_set_header X-Lab-User        $labuser;
+            proxy_pass http://127.0.0.1:8002/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /lab2;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+
+            proxy_cookie_path / /lab2/;
+        }
+
+        # Lab 3 -- Corptal (loopback 8003).
+        location /lab3/ {
+            auth_request /gate/validate;
+            auth_request_set $labuser $upstream_http_x_user;
+            error_page 401 = @gate_login;
+
+            client_max_body_size 512k;
+            proxy_read_timeout 30s;
+
+            proxy_set_header X-Lab-User        $labuser;
+            proxy_pass http://127.0.0.1:8003/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /lab3;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+
+            proxy_cookie_path / /lab3/;
+        }
+
+        # Lab 4 -- Lumina BMS (loopback 8005).
+        location /lab4/ {
+            auth_request /gate/validate;
+            auth_request_set $labuser $upstream_http_x_user;
+            error_page 401 = @gate_login;
+
+            client_max_body_size 512k;
+            proxy_read_timeout 30s;
+
+            proxy_set_header X-Lab-User        $labuser;
+            proxy_pass http://127.0.0.1:8005/;
+            proxy_http_version 1.1;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host  $host;
+            proxy_set_header X-Forwarded-Prefix /lab4;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+
+            proxy_cookie_path / /lab4/;
+        }
+
+        # Bare lab paths should keep their trailing slash (avoids falling through
+        # to the "/" scoreboard location).
+        location = /lab1 { return 301 /lab1/; }
+        location = /lab2 { return 301 /lab2/; }
+        location = /lab3 { return 301 /lab3/; }
+        location = /lab4 { return 301 /lab4/; }
+
+        # The gate app's post-login fallback is still "/labs/" (the path used by
+        # the multi-container deployment).  In the single container the scoreboard
+        # lives at "/", so keep that old URL working.
+        location = /labs   { return 302 /; }
+        location = /labs/  { return 302 /; }
+    }
+}

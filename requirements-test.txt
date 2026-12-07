@@ -1,0 +1,24 @@
+# Test-only dependencies. Production intentionally-vulnerable pins live in each
+# lab's requirements.txt and are NOT changed here.
+#
+# Python 3.12 note: the production pins for PyYAML (5.3.1) and lxml (4.9.2) do
+# not ship wheels for 3.12. Tests use compatible versions; the real production
+# pins are exercised by the Docker-based security suite.
+Flask==3.0.3
+# Test env uses a newer PyJWT than the lab's production pin (2.8.0) to stay
+# compatible with the Python 3.12 toolchain; the API used by the labs is stable.
+PyJWT[crypto]==2.10.1
+requests==2.31.0
+PyYAML==6.0.2
+lxml==5.3.0
+jsonpickle==2.2.0
+
+# Test runner and coverage
+pytest==8.3.4
+pytest-cov==6.0.0
+pytest-xdist==3.6.1
+responses==0.25.3
+
+# Browser automation (Phase 3)
+pytest-playwright==0.6.2
+playwright==1.49.1

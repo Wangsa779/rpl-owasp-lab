@@ -20,3 +20,5 @@ secret_*.txt
 .idea/
 Thumbs.db
 .DS_Store
+
+.coverage

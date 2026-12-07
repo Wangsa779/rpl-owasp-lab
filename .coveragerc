@@ -1,0 +1,20 @@
+[run]
+source =
+    gate
+    scoreboard
+    lab1-shop
+    lab2-bank
+    lab3-intranet
+    lab4-tower
+branch = True
+omit =
+    */tests/*
+    */_smoke.py
+    */__pycache__/*
+
+[report]
+show_missing = True
+skip_covered = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
